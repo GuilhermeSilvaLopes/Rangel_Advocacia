@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Roboto:ital,wght@0,100..900;1,100..900&family=Saira+Stencil:ital,wght@0,100..900;1,100..900&display=swap');
 
-
 /* --- Reset e Configurações Globais --- */
 * {
     margin: 0;
@@ -26,7 +25,6 @@ body {
     overflow-x: hidden;
 }
 
-
 section {
     width: 100%;
 }
@@ -36,27 +34,17 @@ section {
     margin-right: 0;
 }
 
-@media (max-width: 768px) {
-    .hero-section h3,
-    .hero-section h1,
-    .hero-section p {
-        padding: 0 20px;
-    }
-}
-
 /* --- NAVBAR --- */
-
 .logo {
     color: #F4F4F4;
     font-family: 'Black Ops One', serif;
-    font-size: 2em;
-    padding-left: 20px;
+    font-size: 1.8em;
+    padding-left: 15px;
 }
 
-.logo:hover{
+.logo:hover {
     text-decoration: none;
 }
-
 
 nav {
     display: flex;
@@ -68,13 +56,13 @@ nav {
 nav ul {
     display: flex;
     list-style: none;
-    gap: 25px;
-    padding: 15px 0;
-    margin: 0 20px;
+    gap: 22px;
+    padding: 12px 0;
+    margin: 0 15px;
 }
 
 nav li {
-    font-size: 1em;
+    font-size: 0.95em;
 }
 
 nav a {
@@ -90,7 +78,6 @@ nav a:hover {
     text-decoration: underline;
 }
 
-/* NAVBAR RESPONSIVA */
 .navbar-brand {
     color: var(--branco);
     display: flex;
@@ -99,39 +86,12 @@ nav a:hover {
     font-family: 'Black Ops One', serif;
 }
 
-/* .navbar-toggler {
+.navbar-toggler {
     border: 1px solid var(--dourado);
-    color: var(--dourado);
-} */
+}
 
 .navbar-toggler-icon {
     filter: invert(100%);
-}
-
-@media (max-width: 991px) {
-    .navbar {
-        padding: 6px 12px;
-    }
-    .navbar-collapse {
-        background-color: var(--azul-escuro);
-        padding: 10px 16px 16px 16px;
-        margin-top: 6px;
-        border-radius: 6px;
-    }
-    .navbar-ul {
-        flex-direction: column;
-        gap: 12px;
-        padding-left: 0;
-    }
-    .navbar-ul li {
-        text-align: center;
-        list-style: none;
-    }
-    .navbar-ul a {
-        display: block;
-        padding: 10px 8px;
-        font-size: 1.05em;
-    }
 }
 
 /* --- HERO SECTION --- */
@@ -139,68 +99,67 @@ nav a:hover {
     background-color: var(--azul-escuro);
     color: var(--branco);
     text-align: center;
+    align-items: center;
 }
 
-.hero-section h3, h1, p{
-    padding: 0px 80px;
+.hero-section h3,
+.hero-section h1,
+.hero-section p {
+    padding: 0 60px;
     text-align: center;
 }
-
 
 .hero-section h3 {
     font-size: 1.5em;
-    font-family: 'times new roman', serif;
+    font-family: 'Times New Roman', serif;
     margin-bottom: 15px;
     color: var(--dourado);
-    text-align: center;
-    padding-top: 150px;
+    padding-top: 130px;
 }
 
 .hero-section h1 {
-    font-size: 4em;
+    font-size: 3.6em;
     margin-bottom: 25px;
     font-family: 'Georgia', serif;
-    padding-top: 50px;
+    padding-top: 25px;
 }
 
 .btn-hero-whatsapp {
     background-color: var(--dourado);
-    border: none;
+    border: 2px solid var(--dourado);
     padding: 15px 30px;
     border-radius: 5px;
     margin-top: 20px;
-    text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 30px;
+    transition: all 0.3s ease;
 }
 
-.btn-hero-whatsapp a{
+.btn-hero-whatsapp a {
     text-decoration: none;
-    color: white;
-    text-align: center;
+    color: var(--branco);
     font-weight: bold;
 }
 
 .btn-hero-whatsapp:hover {
     background-color: var(--azul-escuro);
-    border: 2px solid var(--dourado);
     box-shadow: 0 2px 10px var(--dourado);
 }
 
 .btn-hero-whatsapp:hover a {
     color: var(--dourado);
-    transition: color 0.3s ease;
 }
 
 .hero-section img {
     width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
 }
 
-
 /* --- ÁREAS DE ATUAÇÃO --- */
-
 .areas-section {
     background-color: var(--cinza-fundo);
-    padding: 40px 20px;
+    padding: 50px 20px;
 }
 
 .areas-section h2 {
@@ -212,37 +171,39 @@ nav a:hover {
 }
 
 .areas-section h3 {
-    font-size: 1.5em;
+    font-size: 1.4em;
     font-family: 'Roboto', sans-serif;
     text-align: center;
-    margin-bottom: 30px;
-
+    margin-bottom: 20px;
 }
 
 .areas-card {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 25px;
-    padding: 40px 20px;
+    padding: 20px;
+    justify-items: center;
 }
 
-.card {
+.areas-card .card {
+    width: 100% !important;
+    max-width: 19rem;
     border: none;
-    padding: 25px;
+    padding: 25px 20px;
     text-align: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    transition: transform 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
-.card:hover {
-    transform: translateY(-10px);
+.areas-card .card:hover {
+    transform: translateY(-8px);
     box-shadow: 0 6px 20px #676767;
     background-color: var(--azul-escuro);
 }
 
-.card:hover p, .card:hover h4 {
+.areas-card .card:hover p,
+.areas-card .card:hover h4 {
     color: var(--branco);
-    transition: color 0.3s ease;
 }
 
 .card-text {
@@ -250,24 +211,27 @@ nav a:hover {
     padding: 0;
 }
 
-.card:hover {
-    transform: translateY(-10px);
-}
-
 .card img {
     width: 60px;
     margin: 0 auto 15px;
 }
 
-/* --- ESCRITORIO --- */
-
+/* --- ESCRITÓRIO --- */
 .escritorio-section {
     background-color: var(--azul-escuro);
+    align-items: center;
 }
 
 .escritorio-section img {
     width: 100%;
-    height: 70vh;
+    height: 100%;
+    min-height: 450px;
+    object-fit: cover;
+    display: block;
+}
+
+.escritorio-section .col-lg-8 {
+    padding: 40px 60px;
 }
 
 .escritorio-section h2 {
@@ -275,16 +239,15 @@ nav a:hover {
     font-family: 'Georgia', serif;
     color: var(--dourado);
     text-align: left;
-    margin: 40px 0;
-    padding-left: 80px
+    margin-bottom: 25px;
 }
 
 .escritorio-section p {
-    font-size: 1.2em;
+    font-size: 1.15em;
     color: var(--branco);
     text-align: justify;
-    margin-bottom: 30px;
-    text-indent: 40px;
+    margin-bottom: 20px;
+    text-indent: 30px;
 }
 
 .card-add-escritorio {
@@ -292,26 +255,27 @@ nav a:hover {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px 20px;
     background: var(--cinza-fundo);
-    padding: 12px 10px;
+    padding: 14px 16px;
     border-radius: 8px;
     border: 2px solid var(--dourado);
-    margin-top: 20px;
-    margin-bottom: 40px;
+    margin-top: 25px;
 }
 
 .card-add-escritorio p {
     color: #000;
     font-weight: bold;
+    font-size: 0.95em;
     margin: 0;
+    text-indent: 0;
+    text-align: center;
 }
 
 /* --- EQUIPE --- */
-
 .equipe-section {
     background-color: var(--cinza-fundo);
-    padding: 40px 20px;
+    padding: 50px 20px;
 }
 
 .equipe-section h2 {
@@ -319,50 +283,58 @@ nav a:hover {
     font-family: 'Georgia', serif;
     color: var(--dourado);
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 35px;
 }
 
 .card-eqp {
     display: flex;
+    align-items: center;
+    background-color: var(--branco);
     margin-bottom: 20px;
-    padding: 15px;
-    box-shadow: 0 1px 5px #000;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     border-radius: 8px;
+    gap: 20px;
 }
 
 .img-eqp img {
-    width: 100px;
-    height: 100px;
+    width: 95px;
+    height: 95px;
     border-radius: 50%;
     object-fit: cover;
-    margin-right: 20px;
+    flex-shrink: 0;
 }
 
-.texto-eqp h3{
-    font-family: 'times new roman', serif;
-    font-size: 1.6em;
+.texto-eqp h3 {
+    font-family: 'Times New Roman', serif;
+    font-size: 1.5em;
+    margin-bottom: 5px;
 }
 
-.texto-eqp p{
+.texto-eqp p {
     color: #676767;
-    text-align: justify;
+    text-align: left;
     font-family: 'Roboto', sans-serif;
     padding: 0;
+    margin: 0;
 }
 
-/* PERGUNTAS FREQUENTES */
+/* --- PERGUNTAS FREQUENTES --- */
+.perguntas-section {
+    padding-bottom: 40px;
+}
 
 .perguntas-section h2 {
     font-size: 2em;
     color: var(--dourado);
     font-family: 'Georgia', serif;
     text-align: center;
-    padding: 30px 0;
+    padding: 35px 15px;
 }
 
 .accordion-item {
     background-color: var(--azul-escuro);
-    border: 0;
+    border-bottom: 1px solid rgba(197, 160, 89, 0.25);
     overflow: hidden;
 }
 
@@ -370,9 +342,10 @@ nav a:hover {
 .accordion-header .accordion-button {
     background-color: var(--azul-escuro);
     color: var(--dourado);
-    font-size: 0.6em;
+    font-size: 0.65em;
     border: none;
     box-shadow: none;
+    padding: 18px 25px;
 }
 
 .accordion-button:not(.collapsed) {
@@ -393,114 +366,118 @@ nav a:hover {
 .accordion-body {
     color: var(--branco);
     text-align: justify;
-    padding: 10px 40px;
+    padding: 12px 30px 22px;
 }
 
 /* --- CONTATO --- */
-
-.contato-section{
-    padding: 40px 0;
+.contato-section {
+    padding: 50px 40px;
     background-color: var(--cinza-fundo);
 }
 
-.contato-section h2{
+.contato-section h2 {
     color: var(--dourado);
     font-family: 'Georgia', serif;
-    font-size: 2em;
+    font-size: 1.9em;
     text-align: left;
-    padding: 20px 80px;
+    margin-bottom: 15px;
 }
 
 .contato-section h3 {
     font-family: 'Roboto', sans-serif;
-    font-size: 1.5em;
+    font-size: 1.4em;
     text-align: left;
-    padding: 0 80px;
-    padding-bottom: 20px;
+    margin-bottom: 15px;
 }
 
-.contato-section p{
+.contato-section p {
     text-align: left;
+    padding: 0;
 }
 
 .btn-contato-whatsapp {
     background-color: var(--dourado);
-    border: none;
-    padding: 15px 30px;
+    border: 2px solid var(--dourado);
+    padding: 14px 28px;
     border-radius: 5px;
-    margin-top: 20px;
-    text-align: center;
-    margin-bottom: 20px;
-    margin-left: 80px;
+    margin-top: 15px;
+    margin-bottom: 25px;
+    transition: all 0.2s ease;
 }
 
-.btn-contato-whatsapp a{
+.btn-contato-whatsapp a {
     text-decoration: none;
     color: var(--azul-escuro);
-    text-align: center;
     font-weight: bold;
 }
 
 .btn-contato-whatsapp:hover {
     background-color: var(--azul-escuro);
-    border: 2px solid var(--dourado);
 }
 
 .btn-contato-whatsapp:hover a {
     color: var(--dourado);
-    transition: color 0.2s ease;
 }
 
 .contato {
     display: flex;
+    align-items: center;
     margin-bottom: 15px;
-    margin-left: 80px;
+    word-break: break-word;
+}
+
+.contato a {
+    color: #000;
+    text-decoration: none;
 }
 
 .contato img {
-    width: 25px;
-    margin-right: 15px;
+    width: 24px;
+    margin-right: 12px;
+    flex-shrink: 0;
 }
 
 .icon-rede {
-    width: 35px;
-    background-color: #C5A059;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    background-color: var(--dourado);
     border-radius: 10px;
 }
 
 .redes-contato {
     display: flex;
-    gap: 20px;
+    gap: 15px;
     margin-top: 20px;
-    margin-left: 80px;
+    margin-bottom: 15px;
 }
 
-.img-contato {
-    width: 35px !important;
-    transition: opacity 0.3s;
+.contato-section iframe {
+    width: 100% !important;
+    height: 280px !important;
 }
 
 /* --- FOOTER --- */
-
 footer {
     background-color: var(--azul-escuro);
     color: var(--branco);
     text-align: center;
-    padding: 20px 0;
+    padding: 20px 15px;
 }
 
 footer p {
     font-family: 'Georgia', serif;
-    font-size: 1.2em;
+    font-size: 1.05em;
     color: var(--dourado);
+    margin: 0;
 }
 
 /* --- PÁGINA DE LOGIN --- */
 .login-section {
     background-color: var(--cinza-fundo);
-    min-height: calc(100vh - 140px);
-    padding-top: 120px;
-    padding-bottom: 60px;
+    min-height: calc(100vh - 70px);
+    padding-top: 110px;
+    padding-bottom: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -511,9 +488,9 @@ footer p {
     border-top: 5px solid var(--dourado);
     border-radius: 8px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
-    padding: 40px 35px;
+    padding: 35px 30px;
     width: 100%;
-    max-width: 460px;
+    max-width: 480px;
 }
 
 .login-card h2 {
@@ -528,6 +505,7 @@ footer p {
     color: #676767;
     font-family: 'Roboto', sans-serif;
     font-size: 0.95em;
+    text-align: center;
     margin-bottom: 25px;
 }
 
@@ -537,7 +515,8 @@ footer p {
     color: var(--azul-escuro);
 }
 
-.login-card .form-control:focus {
+.login-card .form-control:focus,
+.login-card .form-select:focus {
     border-color: var(--dourado);
     box-shadow: 0 0 0 0.2rem rgba(197, 160, 89, 0.25);
 }
@@ -562,9 +541,9 @@ footer p {
 /* --- PÁGINA DE CHAT E ANEXOS --- */
 .chat-section {
     background-color: var(--cinza-fundo);
-    min-height: calc(100vh - 140px);
-    padding-top: 110px;
-    padding-bottom: 50px;
+    min-height: calc(100vh - 70px);
+    padding-top: 100px;
+    padding-bottom: 40px;
 }
 
 .chat-container {
@@ -578,7 +557,7 @@ footer p {
 .chat-header {
     background-color: var(--azul-escuro);
     color: var(--branco);
-    padding: 18px 25px;
+    padding: 16px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -589,13 +568,13 @@ footer p {
 .chat-header h3 {
     font-family: 'Georgia', serif;
     color: var(--dourado);
-    font-size: 1.3em;
+    font-size: 1.25em;
     margin: 0;
 }
 
 .chat-header span {
     font-family: 'Roboto', sans-serif;
-    font-size: 0.9em;
+    font-size: 0.85em;
     color: #e0e0e0;
 }
 
@@ -615,7 +594,7 @@ footer p {
 .chat-mensagens {
     height: 380px;
     overflow-y: auto;
-    padding: 20px;
+    padding: 18px;
     background-color: #f9f9f9;
     display: flex;
     flex-direction: column;
@@ -623,12 +602,13 @@ footer p {
 }
 
 .msg-item {
-    max-width: 75%;
-    padding: 12px 16px;
+    max-width: 78%;
+    padding: 12px 15px;
     border-radius: 8px;
     font-family: 'Roboto', sans-serif;
     font-size: 0.95em;
     line-height: 1.4;
+    word-wrap: break-word;
 }
 
 .msg-item p {
@@ -658,7 +638,182 @@ footer p {
 }
 
 .chat-footer {
-    padding: 15px 20px;
+    padding: 14px 16px;
     background-color: var(--branco);
     border-top: 1px solid #dee2e6;
+}
+
+/* =========================================================
+   MEDIA QUERIES (TABLETS E CELULARES)
+   ========================================================= */
+
+@media (max-width: 991px) {
+    .navbar {
+        padding: 8px 12px;
+    }
+
+    .logo {
+        font-size: 1.4em;
+        padding-left: 5px;
+    }
+
+    .navbar-collapse {
+        background-color: var(--azul-escuro);
+        padding: 12px 16px 18px;
+        margin-top: 8px;
+        border-radius: 6px;
+        border: 1px solid rgba(197, 160, 89, 0.3);
+    }
+
+    .navbar-ul {
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .navbar-ul li {
+        text-align: center;
+    }
+
+    .navbar-ul a {
+        display: block;
+        padding: 10px;
+        font-size: 1em;
+    }
+
+    .hero-section h3 {
+        padding-top: 105px;
+    }
+
+    .hero-section h1 {
+        font-size: 2.8em;
+    }
+
+    .escritorio-section img {
+        min-height: 300px;
+        max-height: 400px;
+    }
+
+    .escritorio-section .col-lg-8 {
+        padding: 35px 30px;
+    }
+
+    .contato-section {
+        padding: 40px 25px;
+    }
+
+    .contato-section .col-lg-4,
+    .contato-section .col-lg-3 {
+        margin-top: 25px;
+    }
+}
+
+@media (max-width: 576px) {
+    .logo {
+        font-size: 1.2em;
+    }
+
+    .hero-section h3,
+    .hero-section h1,
+    .hero-section p {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .hero-section h3 {
+        font-size: 1.15em;
+        padding-top: 95px;
+    }
+
+    .hero-section h1 {
+        font-size: 2.1em;
+        padding-top: 10px;
+        line-height: 1.2;
+    }
+
+    .btn-hero-whatsapp {
+        padding: 12px 22px;
+        font-size: 0.9em;
+    }
+
+    .areas-section {
+        padding: 35px 10px;
+    }
+
+    .areas-card {
+        padding: 15px 10px;
+        gap: 18px;
+    }
+
+    .escritorio-section .col-lg-8 {
+        padding: 30px 20px;
+    }
+
+    .escritorio-section h2 {
+        font-size: 1.6em;
+        text-align: center;
+    }
+
+    .escritorio-section p {
+        font-size: 1em;
+        text-indent: 20px;
+    }
+
+    .card-add-escritorio {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .card-eqp {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px 15px;
+    }
+
+    .texto-eqp h3,
+    .texto-eqp p {
+        text-align: center;
+    }
+
+    .accordion-flush .accordion-button,
+    .accordion-header .accordion-button {
+        font-size: 0.58em;
+        padding: 15px 16px;
+    }
+
+    .accordion-body {
+        padding: 10px 18px 18px;
+        font-size: 0.95em;
+    }
+
+    .contato-section {
+        padding: 35px 15px;
+    }
+
+    .contato-section h2 {
+        font-size: 1.6em;
+    }
+
+    .login-card {
+        padding: 25px 20px;
+    }
+
+    .chat-mensagens {
+        height: 320px;
+        padding: 12px;
+    }
+
+    .msg-item {
+        max-width: 88%;
+        font-size: 0.9em;
+    }
+
+    .chat-footer form {
+        flex-direction: column;
+    }
+
+    .chat-footer button {
+        width: 100% !important;
+    }
 }
