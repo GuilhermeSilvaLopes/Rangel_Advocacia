@@ -85,6 +85,8 @@
                 </div>
                 <div class="modal-body">
                     <div id="alertaCadastro" class="alert d-none py-2" role="alert"></div>
+
+                    <!-- Etapa 1: Preencher dados e solicitar código -->
                     <form id="formCadastro">
                         <div class="mb-2">
                             <label for="cadPerfil" class="form-label fw-bold">Perfil</label>
@@ -117,7 +119,23 @@
                             <label for="cadSenha" class="form-label fw-bold">Crie uma Senha</label>
                             <input type="password" id="cadSenha" class="form-control" placeholder="Mínimo 4 caracteres" minlength="4" required>
                         </div>
-                        <button type="submit" class="btn-rangel">SALVAR CADASTRO NO BANCO</button>
+                        <button type="submit" id="btnEnviarCadastro" class="btn-rangel">CONTINUAR E VERIFICAR E-MAIL</button>
+                    </form>
+
+                    <!-- Etapa 2: Validar código recebido por e-mail -->
+                    <form id="formConfirmarCadastro" class="d-none">
+                        <p class="text-muted small mb-3">
+                            Enviamos um código de 6 dígitos para o seu e-mail. Digite-o abaixo para ativar e concluir seu cadastro.
+                        </p>
+                        <div class="mb-3">
+                            <label for="cadCodigo" class="form-label fw-bold">Código de Confirmação (6 dígitos)</label>
+                            <input type="text" id="cadCodigo" class="form-control text-center fw-bold"
+                                   placeholder="000000" maxlength="6" style="letter-spacing: 4px;" required>
+                        </div>
+                        <button type="submit" id="btnConfirmarCadastro" class="btn-rangel">CONFIRMAR E CONCLUIR CADASTRO</button>
+                        <button type="button" id="btnVoltarCadastro" class="btn btn-link btn-sm w-100 mt-2 text-muted">
+                            Voltar e editar dados
+                        </button>
                     </form>
                 </div>
             </div>

@@ -8,13 +8,19 @@ class AuthManager {
         this.alertaErro = document.getElementById('alertaErro');
 
         this.formCadastro = document.getElementById('formCadastro');
+        this.formConfirmarCadastro = document.getElementById('formConfirmarCadastro');
         this.selectCadPerfil = document.getElementById('cadPerfil');
         this.grupoCadCpf = document.getElementById('grupoCadCpf');
         this.grupoCadOab = document.getElementById('grupoCadOab');
         this.inputCadCpf = document.getElementById('cadCpf');
         this.inputCadOab = document.getElementById('cadOab');
         this.inputCadTelefone = document.getElementById('cadTelefone');
+        this.inputCadEmail = document.getElementById('cadEmail');
+        this.inputCadCodigo = document.getElementById('cadCodigo');
         this.alertaCadastro = document.getElementById('alertaCadastro');
+        this.btnEnviarCadastro = document.getElementById('btnEnviarCadastro');
+        this.btnConfirmarCadastro = document.getElementById('btnConfirmarCadastro');
+        this.btnVoltarCadastro = document.getElementById('btnVoltarCadastro');
 
         this.formSolicitarCodigo = document.getElementById('formSolicitarCodigo');
         this.formRedefinirSenha = document.getElementById('formRedefinirSenha');
@@ -44,7 +50,13 @@ class AuthManager {
         this.inputCadTelefone.addEventListener('input', (e) => {
             e.target.value = this.mascaraTelefone(e.target.value);
         });
-        this.formCadastro.addEventListener('submit', (e) => this.realizarCadastro(e));
+        this.formCadastro.addEventListener('submit', (e) => this.enviarCodigoCadastro(e));
+        this.formConfirmarCadastro.addEventListener('submit', (e) => this.confirmarCadastro(e));
+        this.btnVoltarCadastro.addEventListener('click', () => {
+            this.alertaCadastro.classList.add('d-none');
+            this.formConfirmarCadastro.classList.add('d-none');
+            this.formCadastro.classList.remove('d-none');
+        });
 
         this.formSolicitarCodigo.addEventListener('submit', (e) => this.solicitarCodigoRecuperacao(e));
         this.formRedefinirSenha.addEventListener('submit', (e) => this.redefinirSenha(e));
@@ -182,13 +194,13 @@ class AuthManager {
         window.location.href = 'chat.html';
     }
 
-    async realizarCadastro(event) {
+    async enviarCodigoCadastro(event) {
         event.preventDefault();
         this.alertaCadastro.classList.add('d-none');
 
         const perfil = this.selectCadPerfil.value;
         const nome = document.getElementById('cadNome').value.trim();
-        const email = document.getElementById('cadEmail').value.trim();
+        const email = this.inputCadEmail.value.trim();
         const cpf = this.inputCadCpf.value.trim();
         const oab = this.inputCadOab.value.trim();
         const telefone = this.inputCadTelefone.value.trim();
@@ -210,26 +222,76 @@ class AuthManager {
             return this.exibirErroCadastro('Telefone inválido. Informe um DDD e número real.');
         }
 
-        const payload = { perfil, nome, email, cpf, oab, telefone, senha };
+        this.btnEnviarCadastro.disabled = true;
+        this.btnEnviarCadastro.textContent = 'ENVIANDO CÓDIGO...';
 
-        const resposta = await fetch('/api/cadastro', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
+        try {
+            const payload = { perfil, nome, email, cpf, oab, telefone, senha };
 
-        const dados = await resposta.json();
-        if (!resposta.ok) {
-            return this.exibirErroCadastro(dados.erro);
+            const resposta = await fetch('/api/enviar-codigo-cadastro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const dados = await resposta.json();
+            if (!resposta.ok) {
+                return this.exibirErroCadastro(dados.erro);
+            }
+
+            this.alertaCadastro.className = 'alert alert-success py-2';
+            this.alertaCadastro.textContent = dados.mensagem;
+            this.formCadastro.classList.add('d-none');
+            this.formConfirmarCadastro.classList.remove('d-none');
+            this.inputCadCodigo.value = '';
+            this.inputCadCodigo.focus();
+        } catch (erro) {
+            this.exibirErroCadastro('Falha de conexão ao enviar o código. Tente novamente.');
+        } finally {
+            this.btnEnviarCadastro.disabled = false;
+            this.btnEnviarCadastro.textContent = 'CONTINUAR E VERIFICAR E-MAIL';
+        }
+    }
+
+    async confirmarCadastro(event) {
+        event.preventDefault();
+        this.alertaCadastro.classList.add('d-none');
+
+        const email = this.inputCadEmail.value.trim();
+        const codigo = this.inputCadCodigo.value.trim();
+
+        if (codigo.length !== 6) {
+            return this.exibirErroCadastro('Digite os 6 dígitos do código enviado para o seu e-mail.');
         }
 
-        this.alertaCadastro.className = 'alert alert-success py-2';
-        this.alertaCadastro.textContent = 'Cadastro salvo no banco! Redirecionando...';
+        this.btnConfirmarCadastro.disabled = true;
+        this.btnConfirmarCadastro.textContent = 'CONFIRMANDO...';
 
-        sessionStorage.setItem('sessaoRangel', JSON.stringify(dados.usuario));
-        setTimeout(() => {
-            window.location.href = 'chat.html';
-        }, 1000);
+        try {
+            const resposta = await fetch('/api/confirmar-cadastro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, codigo })
+            });
+
+            const dados = await resposta.json();
+            if (!resposta.ok) {
+                return this.exibirErroCadastro(dados.erro);
+            }
+
+            this.alertaCadastro.className = 'alert alert-success py-2';
+            this.alertaCadastro.textContent = 'E-mail confirmado e cadastro concluído! Redirecionando...';
+
+            sessionStorage.setItem('sessaoRangel', JSON.stringify(dados.usuario));
+            setTimeout(() => {
+                window.location.href = 'chat.html';
+            }, 1200);
+        } catch (erro) {
+            this.exibirErroCadastro('Erro ao confirmar cadastro. Tente novamente.');
+        } finally {
+            this.btnConfirmarCadastro.disabled = false;
+            this.btnConfirmarCadastro.textContent = 'CONFIRMAR E CONCLUIR CADASTRO';
+        }
     }
 
     async solicitarCodigoRecuperacao(event) {

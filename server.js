@@ -24,6 +24,7 @@ app.use(express.static(path.join(__dirname, 'EscritorioRangel')));
 app.use('/uploads', express.static(uploadDir));
 
 const codigosRecuperacao = new Map();
+const cadastrosPendentes = new Map();
 
 function validarCpfReal(cpf) {
     const limpo = (cpf || '').replace(/\D/g, '');
@@ -78,7 +79,7 @@ async function validarEmailReal(email) {
     }
 }
 
-app.post('/api/cadastro', async (req, res) => {
+app.post('/api/enviar-codigo-cadastro', async (req, res) => {
     const { perfil, nome, email, cpf, oab, telefone, senha } = req.body;
     const emailLimpo = (email || '').trim().toLowerCase();
     const cpfLimpo = (cpf || '').trim();
@@ -104,6 +105,10 @@ app.post('/api/cadastro', async (req, res) => {
             return res.status(400).json({ erro: 'CPF inválido. Dígitos verificadores não conferem.' });
         }
 
+        if (!senha || senha.length < 4) {
+            return res.status(400).json({ erro: 'A senha deve ter pelo menos 4 caracteres.' });
+        }
+
         const emailExiste = db.prepare('SELECT id_usuario FROM Usuario WHERE LOWER(email) = ?').get(emailLimpo);
         if (emailExiste) {
             return res.status(400).json({ erro: 'Este e-mail já está cadastrado no sistema.' });
@@ -126,20 +131,103 @@ app.post('/api/cadastro', async (req, res) => {
             }
         }
 
+        if (!process.env.BREVO_API_KEY || !process.env.EMAIL_USER) {
+            return res.status(500).json({ erro: 'Serviço de e-mail não configurado no servidor.' });
+        }
+
+        const codigo = crypto.randomInt(100000, 999999).toString();
         const senhaHash = CryptoService.gerarHashSenha(senha);
 
+        cadastrosPendentes.set(emailLimpo, {
+            codigo,
+            expiraEm: Date.now() + 15 * 60 * 1000,
+            dados: {
+                perfil,
+                nome: nomeLimpo,
+                email: emailLimpo,
+                cpf: cpfLimpo,
+                oab: oabLimpa,
+                telefone: telefoneLimpo,
+                senhaHash
+            }
+        });
+
+        const respostaEmail = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'accept': 'application/json',
+                'api-key': process.env.BREVO_API_KEY,
+                'content-type': 'application/json'
+            },
+            body: JSON.stringify({
+                sender: { name: 'Rangel Advocacia', email: process.env.EMAIL_USER },
+                to: [{ email: emailLimpo }],
+                subject: 'Confirme seu Cadastro - Rangel Advocacia',
+                htmlContent: `
+                    <div style="font-family: Georgia, serif; max-width: 520px; margin: auto; border: 1px solid #C5A059; border-radius: 8px; overflow: hidden;">
+                        <div style="background-color: #021A32; color: #C5A059; padding: 20px; text-align: center;">
+                            <h2 style="margin: 0;">Rangel Advocacia</h2>
+                            <p style="margin: 5px 0 0; color: #F4F4F4; font-size: 14px;">Confirmação de Novo Cadastro</p>
+                        </div>
+                        <div style="padding: 25px; font-family: Arial, sans-serif; color: #222; line-height: 1.6;">
+                            <p>Olá, <strong>${nomeLimpo}</strong>,</p>
+                            <p>Para concluir a criação da sua conta na Área Restrita, informe o código de verificação abaixo:</p>
+                            <div style="background-color: #F4F4F4; border-left: 4px solid #C5A059; padding: 14px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #021A32; margin: 20px 0;">
+                                ${codigo}
+                            </div>
+                            <p style="font-size: 13px; color: #555;">Este código expira em <strong>15 minutos</strong>.</p>
+                        </div>
+                    </div>
+                `
+            })
+        });
+
+        if (!respostaEmail.ok) {
+            const detalhe = await respostaEmail.text();
+            console.error('Erro API Brevo no cadastro:', detalhe);
+            return res.status(500).json({ erro: 'Não foi possível enviar o e-mail de confirmação.' });
+        }
+
+        res.json({ mensagem: 'Código de confirmação enviado para o seu e-mail!' });
+    } catch (erro) {
+        console.error('Erro ao iniciar cadastro:', erro);
+        res.status(500).json({ erro: 'Erro interno ao processar cadastro.' });
+    }
+});
+
+app.post('/api/confirmar-cadastro', (req, res) => {
+    const emailLimpo = (req.body.email || '').trim().toLowerCase();
+    const codigoInformado = (req.body.codigo || '').trim();
+
+    const pendente = cadastrosPendentes.get(emailLimpo);
+    if (!pendente) {
+        return res.status(400).json({ erro: 'Nenhuma solicitação de cadastro pendente para este e-mail.' });
+    }
+
+    if (Date.now() > pendente.expiraEm) {
+        cadastrosPendentes.delete(emailLimpo);
+        return res.status(400).json({ erro: 'Código expirado. Preencha o cadastro novamente.' });
+    }
+
+    if (pendente.codigo !== codigoInformado) {
+        return res.status(400).json({ erro: 'Código incorreto. Verifique o e-mail recebido.' });
+    }
+
+    const { perfil, nome, email, cpf, oab, telefone, senhaHash } = pendente.dados;
+
+    try {
         db.exec('BEGIN');
 
         const infoUser = db.prepare(
             'INSERT INTO Usuario (perfil, email, senha_hash) VALUES (?, ?, ?)'
-        ).run(perfil, emailLimpo, senhaHash);
+        ).run(perfil, email, senhaHash);
 
         const idUsuario = Number(infoUser.lastInsertRowid);
 
         if (perfil === 'CLIENTE') {
             const infoCliente = db.prepare(
                 'INSERT INTO Cliente (cpf, telefone, nome_completo, idUsuario) VALUES (?, ?, ?, ?)'
-            ).run(cpfLimpo, telefoneLimpo, nomeLimpo, idUsuario);
+            ).run(cpf, telefone, nome, idUsuario);
 
             const advPadrao = db.prepare('SELECT id_advogado FROM Advogado LIMIT 1').get();
             const areaPadrao = db.prepare('SELECT id_area FROM Area_Atuacao LIMIT 1').get();
@@ -159,22 +247,23 @@ app.post('/api/cadastro', async (req, res) => {
         } else {
             db.prepare(
                 'INSERT INTO Advogado (idUsuario, especialidade, nome_completo, oab) VALUES (?, ?, ?, ?)'
-            ).run(idUsuario, 'Direito Geral', nomeLimpo, oabLimpa);
+            ).run(idUsuario, 'Direito Geral', nome, oab);
         }
 
         db.exec('COMMIT');
+        cadastrosPendentes.delete(emailLimpo);
 
         res.status(201).json({
-            mensagem: 'Cadastro realizado com sucesso!',
-            usuario: { id_usuario: idUsuario, nome: nomeLimpo, perfil }
+            mensagem: 'E-mail confirmado e cadastro concluído com sucesso!',
+            usuario: { id_usuario: idUsuario, nome, perfil }
         });
     } catch (erro) {
         try { db.exec('ROLLBACK'); } catch {}
-        console.error('Erro no cadastro:', erro);
+        console.error('Erro ao confirmar cadastro:', erro);
         if (erro.message.includes('UNIQUE')) {
-            return res.status(400).json({ erro: 'Dados já cadastrados no sistema (E-mail, CPF, Telefone ou OAB).' });
+            return res.status(400).json({ erro: 'Estes dados já foram cadastrados no sistema.' });
         }
-        res.status(500).json({ erro: 'Erro ao salvar no banco: ' + erro.message });
+        res.status(500).json({ erro: 'Erro ao finalizar cadastro: ' + erro.message });
     }
 });
 
