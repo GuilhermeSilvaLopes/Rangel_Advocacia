@@ -39,10 +39,19 @@ app.post('/api/cadastro', (req, res) => {
                 'INSERT INTO Cliente (cpf, telefone, nome_completo, idUsuario) VALUES (?, ?, ?, ?)'
             ).run(cpf, telefone, nome, idUsuario);
 
+            const advPadrao = db.prepare('SELECT id_advogado FROM Advogado LIMIT 1').get();
+            const areaPadrao = db.prepare('SELECT id_area FROM Area_Atuacao LIMIT 1').get();
+
             const numAcao = `07${Math.floor(10000 + Math.random() * 90000)}-12.2026.8.07.0001`;
             const infoProc = db.prepare(
-                'INSERT INTO Processo (tribunal_vara, numero_acao, idCliente, idArea_Atuacao, idAdvogado) VALUES (?, ?, ?, 1, 1)'
-            ).run('Vara Cível de Brasília - TJDFT', numAcao, Number(infoCliente.lastInsertRowid));
+                'INSERT INTO Processo (tribunal_vara, numero_acao, idCliente, idArea_Atuacao, idAdvogado) VALUES (?, ?, ?, ?, ?)'
+            ).run(
+                'Vara Cível de Brasília - TJDFT',
+                numAcao,
+                Number(infoCliente.lastInsertRowid),
+                areaPadrao ? areaPadrao.id_area : 1,
+                advPadrao ? advPadrao.id_advogado : 1
+            );
 
             db.prepare('INSERT INTO Conversa_Chat (idProcesso) VALUES (?)').run(Number(infoProc.lastInsertRowid));
         } else {
@@ -59,10 +68,11 @@ app.post('/api/cadastro', (req, res) => {
         });
     } catch (erro) {
         try { db.exec('ROLLBACK'); } catch {}
+        console.error('Erro no cadastro:', erro);
         if (erro.message.includes('UNIQUE')) {
             return res.status(400).json({ erro: 'E-mail, CPF ou OAB já cadastrado no sistema.' });
         }
-        res.status(500).json({ erro: 'Erro interno ao cadastrar usuário.' });
+        res.status(500).json({ erro: 'Erro ao salvar no banco: ' + erro.message });
     }
 });
 
@@ -120,6 +130,10 @@ app.get('/api/meu-painel/:idUsuario', (req, res) => {
             JOIN Area_Atuacao ar ON p.idArea_Atuacao = ar.id_area
             ORDER BY p.id_processo DESC LIMIT 1
         `).get();
+    }
+
+    if (!processo) {
+        return res.status(404).json({ erro: 'Nenhum processo vinculado a este usuário.' });
     }
 
     const conversa = db.prepare('SELECT id_conversa FROM Conversa_Chat WHERE idProcesso = ?').get(processo.id_processo);
