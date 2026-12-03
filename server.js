@@ -4,7 +4,6 @@ const fs = require('fs');
 const dns = require('dns').promises;
 const crypto = require('crypto');
 const multer = require('multer');
-const nodemailer = require('nodemailer');
 const db = require('./src/database');
 const CryptoService = require('./src/cryptoService');
 
@@ -23,14 +22,6 @@ const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'EscritorioRangel')));
 app.use('/uploads', express.static(uploadDir));
-
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
-});
 
 const codigosRecuperacao = new Map();
 
@@ -198,14 +189,14 @@ app.post('/api/login', (req, res) => {
             SELECT u.id_usuario, u.perfil, c.nome_completo AS nome, c.id_cliente
             FROM Usuario u
             JOIN Cliente c ON c.idUsuario = u.id_usuario
-            WHERE u.perfil = 'CLIENTE' AND c.cpf = ? AND u.senha_hash = ? AND u.ativo = 1
+            WHERE u.perfil = 'CLIENTE' AND c.cpf = ? AND u.senha_hash = ?
         `).get(idLimpo, senhaHash);
     } else {
         usuario = db.prepare(`
             SELECT u.id_usuario, u.perfil, a.nome_completo AS nome, a.id_advogado
             FROM Usuario u
             JOIN Advogado a ON a.idUsuario = u.id_usuario
-            WHERE u.perfil = 'ADVOGADO' AND (LOWER(u.email) = LOWER(?) OR UPPER(a.oab) = UPPER(?)) AND u.senha_hash = ? AND u.ativo = 1
+            WHERE u.perfil = 'ADVOGADO' AND (LOWER(u.email) = LOWER(?) OR UPPER(a.oab) = UPPER(?)) AND u.senha_hash = ?
         `).get(idLimpo, idLimpo, senhaHash);
     }
 
@@ -223,13 +214,13 @@ app.post('/api/esqueci-senha', async (req, res) => {
         return res.status(400).json({ erro: 'Informe o e-mail cadastrado.' });
     }
 
-    const usuario = db.prepare('SELECT id_usuario FROM Usuario WHERE LOWER(email) = ? AND ativo = 1').get(emailLimpo);
+    const usuario = db.prepare('SELECT id_usuario FROM Usuario WHERE LOWER(email) = ?').get(emailLimpo);
     if (!usuario) {
-        return res.status(404).json({ erro: 'Nenhuma conta ativa encontrada com este e-mail.' });
+        return res.status(404).json({ erro: 'Nenhuma conta encontrada com este e-mail.' });
     }
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-        return res.status(500).json({ erro: 'Serviço de e-mail não configurado no servidor (EMAIL_USER / EMAIL_PASS).' });
+    if (!process.env.BREVO_API_KEY || !process.env.EMAIL_USER) {
+        return res.status(500).json({ erro: 'Serviço de e-mail não configurado no servidor (BREVO_API_KEY / EMAIL_USER).' });
     }
 
     const codigo = crypto.randomInt(100000, 999999).toString();
@@ -239,32 +230,46 @@ app.post('/api/esqueci-senha', async (req, res) => {
     });
 
     try {
-        await transporter.sendMail({
-            from: `"Rangel Advocacia" <${process.env.EMAIL_USER}>`,
-            to: emailLimpo,
-            subject: 'Código de Recuperação de Senha - Rangel Advocacia',
-            html: `
-                <div style="font-family: Georgia, serif; max-width: 520px; margin: auto; border: 1px solid #C5A059; border-radius: 8px; overflow: hidden;">
-                    <div style="background-color: #021A32; color: #C5A059; padding: 20px; text-align: center;">
-                        <h2 style="margin: 0;">Rangel Advocacia</h2>
-                        <p style="margin: 5px 0 0; color: #F4F4F4; font-size: 14px;">Recuperação de Acesso à Área Restrita</p>
-                    </div>
-                    <div style="padding: 25px; font-family: Arial, sans-serif; color: #222; line-height: 1.6;">
-                        <p>Olá,</p>
-                        <p>Recebemos uma solicitação para redefinir a senha da sua conta. Utilize o código abaixo para cadastrar uma nova senha:</p>
-                        <div style="background-color: #F4F4F4; border-left: 4px solid #C5A059; padding: 14px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #021A32; margin: 20px 0;">
-                            ${codigo}
+        const respostaEmail = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'accept': 'application/json',
+                'api-key': process.env.BREVO_API_KEY,
+                'content-type': 'application/json'
+            },
+            body: JSON.stringify({
+                sender: { name: 'Rangel Advocacia', email: process.env.EMAIL_USER },
+                to: [{ email: emailLimpo }],
+                subject: 'Código de Recuperação de Senha - Rangel Advocacia',
+                htmlContent: `
+                    <div style="font-family: Georgia, serif; max-width: 520px; margin: auto; border: 1px solid #C5A059; border-radius: 8px; overflow: hidden;">
+                        <div style="background-color: #021A32; color: #C5A059; padding: 20px; text-align: center;">
+                            <h2 style="margin: 0;">Rangel Advocacia</h2>
+                            <p style="margin: 5px 0 0; color: #F4F4F4; font-size: 14px;">Recuperação de Acesso à Área Restrita</p>
                         </div>
-                        <p style="font-size: 13px; color: #555;">Este código é válido por <strong>15 minutos</strong>. Caso você não tenha solicitado esta alteração, ignore este e-mail.</p>
+                        <div style="padding: 25px; font-family: Arial, sans-serif; color: #222; line-height: 1.6;">
+                            <p>Olá,</p>
+                            <p>Recebemos uma solicitação para redefinir a senha da sua conta. Utilize o código abaixo para cadastrar uma nova senha:</p>
+                            <div style="background-color: #F4F4F4; border-left: 4px solid #C5A059; padding: 14px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #021A32; margin: 20px 0;">
+                                ${codigo}
+                            </div>
+                            <p style="font-size: 13px; color: #555;">Este código é válido por <strong>15 minutos</strong>. Caso você não tenha solicitado esta alteração, ignore este e-mail.</p>
+                        </div>
                     </div>
-                </div>
-            `
+                `
+            })
         });
+
+        if (!respostaEmail.ok) {
+            const detalhe = await respostaEmail.text();
+            console.error('Erro API Brevo:', detalhe);
+            return res.status(500).json({ erro: 'Não foi possível enviar o e-mail pelo provedor.' });
+        }
 
         res.json({ mensagem: 'Código de verificação enviado para o seu e-mail!' });
     } catch (erro) {
         console.error('Erro ao enviar e-mail de recuperação:', erro);
-        res.status(500).json({ erro: 'Não foi possível enviar o e-mail no momento. Tente novamente.' });
+        res.status(500).json({ erro: 'Falha de conexão ao enviar o e-mail. Tente novamente.' });
     }
 });
 
