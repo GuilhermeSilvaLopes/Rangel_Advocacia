@@ -601,40 +601,48 @@ footer p {
     gap: 12px;
 }
 
-.msg-item {
+.msg-bubble {
     max-width: 78%;
-    padding: 12px 15px;
-    border-radius: 8px;
+    padding: 12px 16px;
+    border-radius: 10px;
     font-family: 'Roboto', sans-serif;
     font-size: 0.95em;
     line-height: 1.4;
     word-wrap: break-word;
 }
 
-.msg-item p {
-    padding: 0;
-    margin: 0;
-    text-align: left;
+.msg-enviada {
+    align-self: flex-end;
+    background-color: var(--azul-escuro);
+    color: var(--branco);
+    border-bottom-right-radius: 2px;
 }
 
-.msg-advogado {
+.msg-recebida {
     align-self: flex-start;
     background-color: #e9ecef;
     color: #000;
     border-left: 4px solid var(--dourado);
+    border-bottom-left-radius: 2px;
 }
 
-.msg-cliente {
-    align-self: flex-end;
-    background-color: var(--azul-escuro);
-    color: var(--branco);
-}
-
-.msg-hora {
+.msg-meta {
     font-size: 0.75em;
     opacity: 0.75;
-    display: block;
-    margin-bottom: 4px;
+    margin-top: 5px;
+}
+
+.anexo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-left: 4px solid var(--dourado);
+    border-radius: 6px;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .chat-footer {
@@ -804,7 +812,7 @@ footer p {
         padding: 12px;
     }
 
-    .msg-item {
+    .msg-bubble {
         max-width: 88%;
         font-size: 0.9em;
     }

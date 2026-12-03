@@ -37,10 +37,13 @@
                 <div class="chat-container">
                     <div class="chat-header">
                         <div>
-                            <h3>Atendimento Jurídico Privado</h3>
-                            <span id="infoProcesso">Processo nº 0704512-88.2026.8.07.0001 • Dr. Renato Rangel</span>
+                            <h3 id="tituloProcesso">Atendimento Jurídico Privado</h3>
+                            <span id="detalhesProcesso">Carregando dados do processo...</span>
                         </div>
-                        <span class="badge bg-warning text-dark">Sigilo Criptografado</span>
+                        <div class="text-end">
+                            <span class="badge bg-warning text-dark d-block mb-1">Sigilo AES-256</span>
+                            <small id="usuarioLogadoInfo" class="text-light"></small>
+                        </div>
                     </div>
 
                     <!-- ABAS (CHAT / ANEXAR ARQUIVOS) -->
@@ -60,16 +63,11 @@
                     <div class="tab-content">
                         <!-- CONTEÚDO ABA 1: CHAT -->
                         <div class="tab-pane fade show active" id="pane-chat" role="tabpanel">
-                            <div class="chat-mensagens" id="listaMensagens">
-                                <div class="msg-item msg-advogado">
-                                    <span class="msg-hora">Dr. Renato Rangel • 09:30</span>
-                                    <p>Olá! Este canal é exclusivo para acompanharmos o seu processo. Caso precise enviar algum documento, utilize a aba "Anexar Arquivos".</p>
-                                </div>
-                            </div>
+                            <div class="chat-mensagens" id="areaMensagens"></div>
 
                             <div class="chat-footer">
                                 <form id="formMensagem" class="d-flex gap-2">
-                                    <input type="text" class="form-control" id="textoMensagem" placeholder="Escreva sua mensagem..." required>
+                                    <input type="text" class="form-control" id="inputMensagem" placeholder="Escreva sua mensagem..." required>
                                     <button type="submit" class="btn-rangel" style="width: auto; padding: 10px 25px;">ENVIAR</button>
                                 </form>
                             </div>
@@ -79,12 +77,12 @@
                         <div class="tab-pane fade p-4" id="pane-arquivos" role="tabpanel">
                             <form id="formAnexo" class="row g-3 mb-4">
                                 <div class="col-md-7">
-                                    <label for="arquivoInput" class="form-label fw-bold">Selecionar Arquivo (PDF, JPG ou PNG)</label>
-                                    <input class="form-control" type="file" id="arquivoInput" accept=".pdf,.jpg,.jpeg,.png" required>
+                                    <label for="arquivoAnexo" class="form-label fw-bold">Selecionar Arquivo (PDF, JPG ou PNG)</label>
+                                    <input class="form-control" type="file" id="arquivoAnexo" accept=".pdf,.jpg,.jpeg,.png" required>
                                 </div>
                                 <div class="col-md-5">
-                                    <label for="categoriaArquivo" class="form-label fw-bold">Tipo de Documento</label>
-                                    <select class="form-select" id="categoriaArquivo">
+                                    <label for="categoriaAnexo" class="form-label fw-bold">Tipo de Documento</label>
+                                    <select class="form-select" id="categoriaAnexo">
                                         <option value="Documento Pessoal">Documento Pessoal (RG/CPF)</option>
                                         <option value="Comprovante">Comprovante</option>
                                         <option value="Contrato / Petição">Contrato / Petição</option>
@@ -96,23 +94,8 @@
                                 </div>
                             </form>
 
-                            <div class="table-responsive">
-                                <table class="table table-bordered align-middle mb-0">
-                                    <thead class="table-dark">
-                                        <tr>
-                                            <th>Arquivo</th>
-                                            <th>Categoria</th>
-                                            <th>Enviado por</th>
-                                            <th>Data</th>
-                                            <th>Ação</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="listaAnexos">
-                                        <tr>
-                                            <td colspan="5" class="text-center text-muted">Nenhum arquivo anexado ainda.</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                            <div id="listaAnexos" class="d-flex flex-column gap-2">
+                                <p class="text-muted">Nenhum arquivo anexado ainda.</p>
                             </div>
                         </div>
                     </div>
