@@ -43,16 +43,69 @@ class AuthManager {
             .replace(/\D/g, '')
             .slice(0, 11)
             .replace(/(\d{3})(\d)/, '$1.$2')
-            .replace(/(\d{3})(\d)/, '$1.$2')
-            .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            .replace(/(\d{3})(\d)/, '$1.$2') .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
     }
 
     mascaraTelefone(valor) {
-        return valor
-            .replace(/\D/g, '')
-            .slice(0, 11)
+        const nums = valor.replace(/\D/g, '').slice(0, 11);
+        if (nums.length <= 10) {
+            return nums
+                .replace(/^(\d{2})(\d)/g, '($1) $2')
+                .replace(/(\d{4})(\d)/, '$1-$2');
+        }
+        return nums
             .replace(/^(\d{2})(\d)/g, '($1) $2')
             .replace(/(\d{5})(\d)/, '$1-$2');
+    }
+
+    validarCpfReal(cpf) {
+        const limpo = cpf.replace(/\D/g, '');
+        if (limpo.length !== 11 || /^(\d)\1{10}$/.test(limpo)) return false;
+
+        let soma = 0;
+        for (let i = 0; i < 9; i++) {
+            soma += parseInt(limpo.charAt(i)) * (10 - i);
+        }
+        let resto = (soma * 10) % 11;
+        if (resto === 10 || resto === 11) resto = 0;
+        if (resto !== parseInt(limpo.charAt(9))) return false;
+
+        soma = 0;
+        for (let i = 0; i < 10; i++) {
+            soma += parseInt(limpo.charAt(i)) * (11 - i);
+        }
+        resto = (soma * 10) % 11;
+        if (resto === 10 || resto === 11) resto = 0;
+        return resto === parseInt(limpo.charAt(10));
+    }
+
+    validarEmailReal(email) {
+        const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!regex.test(email)) return false;
+
+        const dominiosBloqueados = ['teste.com', 'exemplo.com', 'example.com', 'mailinator.com', 'tempmail.com'];
+        const dominio = email.split('@')[1].toLowerCase();
+        return !dominiosBloqueados.includes(dominio);
+    }
+
+    validarTelefoneReal(telefone) {
+        const limpo = telefone.replace(/\D/g, '');
+        if (limpo.length !== 10 && limpo.length !== 11) return false;
+        if (/^(\d)\1+$/.test(limpo)) return false;
+
+        const dddsValidos = [
+            11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,38,
+            41,42,43,44,45,46,47,48,49,51,53,54,55,61,62,63,64,65,66,67,68,69,
+            71,73,74,75,77,79,81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99
+        ];
+        const ddd = parseInt(limpo.substring(0, 2));
+        if (!dddsValidos.includes(ddd)) return false;
+
+        const numero = limpo.substring(2);
+        if (/^(\d)\1+$/.test(numero)) return false;
+        if (limpo.length === 11 && numero.charAt(0) !== '9') return false;
+
+        return true;
     }
 
     atualizarCampoLogin() {
@@ -79,6 +132,11 @@ class AuthManager {
             this.grupoCadOab.classList.remove('d-none');
             this.inputCadOab.required = true;
         }
+    }
+
+    exibirErroCadastro(mensagem) {
+        this.alertaCadastro.className = 'alert alert-danger py-2';
+        this.alertaCadastro.textContent = mensagem;
     }
 
     async realizarLogin(event) {
@@ -110,15 +168,31 @@ class AuthManager {
         event.preventDefault();
         this.alertaCadastro.classList.add('d-none');
 
-        const payload = {
-            perfil: this.selectCadPerfil.value,
-            nome: document.getElementById('cadNome').value.trim(),
-            email: document.getElementById('cadEmail').value.trim(),
-            cpf: this.inputCadCpf.value.trim(),
-            oab: this.inputCadOab.value.trim(),
-            telefone: this.inputCadTelefone.value.trim(),
-            senha: document.getElementById('cadSenha').value
-        };
+        const perfil = this.selectCadPerfil.value;
+        const nome = document.getElementById('cadNome').value.trim();
+        const email = document.getElementById('cadEmail').value.trim();
+        const cpf = this.inputCadCpf.value.trim();
+        const oab = this.inputCadOab.value.trim();
+        const telefone = this.inputCadTelefone.value.trim();
+        const senha = document.getElementById('cadSenha').value;
+
+        if (nome.split(/\s+/).length < 2) {
+            return this.exibirErroCadastro('Informe seu nome completo (nome e sobrenome).');
+        }
+
+        if (!this.validarEmailReal(email)) {
+            return this.exibirErroCadastro('Informe um endereço de e-mail real e válido.');
+        }
+
+        if (perfil === 'CLIENTE' && !this.validarCpfReal(cpf)) {
+            return this.exibirErroCadastro('CPF inválido. Verifique os dígitos informados.');
+        }
+
+        if (!this.validarTelefoneReal(telefone)) {
+            return this.exibirErroCadastro('Telefone inválido. Informe um DDD e número real.');
+        }
+
+        const payload = { perfil, nome, email, cpf, oab, telefone, senha };
 
         const resposta = await fetch('/api/cadastro', {
             method: 'POST',
@@ -128,9 +202,7 @@ class AuthManager {
 
         const dados = await resposta.json();
         if (!resposta.ok) {
-            this.alertaCadastro.className = 'alert alert-danger py-2';
-            this.alertaCadastro.textContent = dados.erro;
-            return;
+            return this.exibirErroCadastro(dados.erro);
         }
 
         this.alertaCadastro.className = 'alert alert-success py-2';

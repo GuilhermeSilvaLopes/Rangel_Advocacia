@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const dns = require('dns').promises;
 const multer = require('multer');
 const db = require('./src/database');
 const CryptoService = require('./src/cryptoService');
@@ -21,23 +22,123 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'EscritorioRangel')));
 app.use('/uploads', express.static(uploadDir));
 
-app.post('/api/cadastro', (req, res) => {
-    const { perfil, nome, email, cpf, oab, telefone, senha } = req.body;
-    const senhaHash = CryptoService.gerarHashSenha(senha);
+// --- Funções de Validação Real ---
+function validarCpfReal(cpf) {
+    const limpo = (cpf || '').replace(/\D/g, '');
+    if (limpo.length !== 11 || /^(\d)\1{10}$/.test(limpo)) return false;
+
+    let soma = 0;
+    for (let i = 0; i < 9; i++) soma += parseInt(limpo.charAt(i)) * (10 - i);
+    let resto = (soma * 10) % 11;
+    if (resto === 10 || resto === 11) resto = 0;
+    if (resto !== parseInt(limpo.charAt(9))) return false;
+
+    soma = 0;
+    for (let i = 0; i < 10; i++) soma += parseInt(limpo.charAt(i)) * (11 - i);
+    resto = (soma * 10) % 11;
+    if (resto === 10 || resto === 11) resto = 0;
+    return resto === parseInt(limpo.charAt(10));
+}
+
+function validarTelefoneReal(telefone) {
+    const limpo = (telefone || '').replace(/\D/g, '');
+    if (limpo.length !== 10 && limpo.length !== 11) return false;
+    if (/^(\d)\1+$/.test(limpo)) return false;
+
+    const dddsValidos = [
+        11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,38,
+        41,42,43,44,45,46,47,48,49,51,53,54,55,61,62,63,64,65,66,67,68,69,
+        71,73,74,75,77,79,81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99
+    ];
+    const ddd = parseInt(limpo.substring(0, 2));
+    if (!dddsValidos.includes(ddd)) return false;
+
+    const numero = limpo.substring(2);
+    if (/^(\d)\1+$/.test(numero)) return false;
+    if (limpo.length === 11 && numero.charAt(0) !== '9') return false;
+
+    return true;
+}
+
+async function validarEmailReal(email) {
+    const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!regex.test(email)) return false;
+
+    const dominio = email.split('@')[1].toLowerCase();
+    const bloqueados = ['teste.com', 'exemplo.com', 'example.com', 'mailinator.com', 'tempmail.com'];
+    if (bloqueados.includes(dominio)) return false;
 
     try {
+        const registrosMx = await dns.resolveMx(dominio);
+        return Array.isArray(registrosMx) && registrosMx.length > 0;
+    } catch {
+        return false;
+    }
+}
+
+app.post('/api/cadastro', async (req, res) => {
+    const { perfil, nome, email, cpf, oab, telefone, senha } = req.body;
+    const emailLimpo = (email || '').trim().toLowerCase();
+    const cpfLimpo = (cpf || '').trim();
+    const oabLimpa = (oab || '').trim().toUpperCase();
+    const telefoneLimpo = (telefone || '').trim();
+    const nomeLimpo = (nome || '').trim();
+
+    try {
+        if (nomeLimpo.split(/\s+/).length < 2) {
+            return res.status(400).json({ erro: 'Informe nome e sobrenome completos.' });
+        }
+
+        const emailValido = await validarEmailReal(emailLimpo);
+        if (!emailValido) {
+            return res.status(400).json({ erro: 'E-mail inválido ou domínio inexistente.' });
+        }
+
+        if (!validarTelefoneReal(telefoneLimpo)) {
+            return res.status(400).json({ erro: 'Número de telefone ou DDD inválido.' });
+        }
+
+        if (perfil === 'CLIENTE' && !validarCpfReal(cpfLimpo)) {
+            return res.status(400).json({ erro: 'CPF inválido. Dígitos verificadores não conferem.' });
+        }
+
+        // Verifica duplicidade no banco
+        const emailExiste = db.prepare('SELECT id_usuario FROM Usuario WHERE LOWER(email) = ?').get(emailLimpo);
+        if (emailExiste) {
+            return res.status(400).json({ erro: 'Este e-mail já está cadastrado no sistema.' });
+        }
+
+        if (perfil === 'CLIENTE') {
+            const cpfExiste = db.prepare('SELECT id_cliente FROM Cliente WHERE cpf = ?').get(cpfLimpo);
+            if (cpfExiste) {
+                return res.status(400).json({ erro: 'Este CPF já está cadastrado no sistema.' });
+            }
+
+            const telExiste = db.prepare('SELECT id_cliente FROM Cliente WHERE telefone = ?').get(telefoneLimpo);
+            if (telExiste) {
+                return res.status(400).json({ erro: 'Este telefone já está cadastrado no sistema.' });
+            }
+        } else {
+            const oabExiste = db.prepare('SELECT id_advogado FROM Advogado WHERE UPPER(oab) = ?').get(oabLimpa);
+            if (oabExiste) {
+                return res.status(400).json({ erro: 'Este número de OAB já está cadastrado no sistema.' });
+            }
+        }
+
+        const senhaHash = CryptoService.gerarHashSenha(senha);
+
         db.exec('BEGIN');
 
         const infoUser = db.prepare(
             'INSERT INTO Usuario (perfil, email, senha_hash) VALUES (?, ?, ?)'
-        ).run(perfil, email, senhaHash);
+        ).run(perfil, emailLimpo, senhaHash);
 
         const idUsuario = Number(infoUser.lastInsertRowid);
 
         if (perfil === 'CLIENTE') {
             const infoCliente = db.prepare(
                 'INSERT INTO Cliente (cpf, telefone, nome_completo, idUsuario) VALUES (?, ?, ?, ?)'
-            ).run(cpf, telefone, nome, idUsuario);
+            ).run(cpfLimpo, telefoneLimpo, nomeLimpo, idUsuario);
 
             const advPadrao = db.prepare('SELECT id_advogado FROM Advogado LIMIT 1').get();
             const areaPadrao = db.prepare('SELECT id_area FROM Area_Atuacao LIMIT 1').get();
@@ -57,20 +158,20 @@ app.post('/api/cadastro', (req, res) => {
         } else {
             db.prepare(
                 'INSERT INTO Advogado (idUsuario, especialidade, nome_completo, oab) VALUES (?, ?, ?, ?)'
-            ).run(idUsuario, 'Direito Geral', nome, oab);
+            ).run(idUsuario, 'Direito Geral', nomeLimpo, oabLimpa);
         }
 
         db.exec('COMMIT');
 
         res.status(201).json({
             mensagem: 'Cadastro realizado com sucesso!',
-            usuario: { id_usuario: idUsuario, nome, perfil }
+            usuario: { id_usuario: idUsuario, nome: nomeLimpo, perfil }
         });
     } catch (erro) {
         try { db.exec('ROLLBACK'); } catch {}
         console.error('Erro no cadastro:', erro);
         if (erro.message.includes('UNIQUE')) {
-            return res.status(400).json({ erro: 'E-mail, CPF ou OAB já cadastrado no sistema.' });
+            return res.status(400).json({ erro: 'Dados já cadastrados no sistema (E-mail, CPF, Telefone ou OAB).' });
         }
         res.status(500).json({ erro: 'Erro ao salvar no banco: ' + erro.message });
     }
@@ -78,6 +179,7 @@ app.post('/api/cadastro', (req, res) => {
 
 app.post('/api/login', (req, res) => {
     const { perfil, identificador, senha } = req.body;
+    const idLimpo = (identificador || '').trim();
     const senhaHash = CryptoService.gerarHashSenha(senha);
 
     let usuario;
@@ -87,14 +189,14 @@ app.post('/api/login', (req, res) => {
             FROM Usuario u
             JOIN Cliente c ON c.idUsuario = u.id_usuario
             WHERE u.perfil = 'CLIENTE' AND c.cpf = ? AND u.senha_hash = ? AND u.ativo = 1
-        `).get(identificador, senhaHash);
+        `).get(idLimpo, senhaHash);
     } else {
         usuario = db.prepare(`
             SELECT u.id_usuario, u.perfil, a.nome_completo AS nome, a.id_advogado
             FROM Usuario u
             JOIN Advogado a ON a.idUsuario = u.id_usuario
-            WHERE u.perfil = 'ADVOGADO' AND (u.email = ? OR a.oab = ?) AND u.senha_hash = ? AND u.ativo = 1
-        `).get(identificador, identificador, senhaHash);
+            WHERE u.perfil = 'ADVOGADO' AND (LOWER(u.email) = LOWER(?) OR UPPER(a.oab) = UPPER(?)) AND u.senha_hash = ? AND u.ativo = 1
+        `).get(idLimpo, idLimpo, senhaHash);
     }
 
     if (!usuario) {
