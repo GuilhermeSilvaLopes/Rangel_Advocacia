@@ -24,7 +24,6 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'EscritorioRangel')));
 app.use('/uploads', express.static(uploadDir));
 
-// --- Configuração de E-mail (Gmail SMTP) ---
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
@@ -33,10 +32,8 @@ const transporter = nodemailer.createTransport({
     }
 });
 
-// Armazena códigos de recuperação em memória: email -> { codigo, expiraEm }
 const codigosRecuperacao = new Map();
 
-// --- Funções de Validação Real ---
 function validarCpfReal(cpf) {
     const limpo = (cpf || '').replace(/\D/g, '');
     if (limpo.length !== 11 || /^(\d)\1{10}$/.test(limpo)) return false;
@@ -213,13 +210,12 @@ app.post('/api/login', (req, res) => {
     }
 
     if (!usuario) {
-        return res.status(401).json({ erro: 'Credenciais inválidas. Verifique CPF/E-mail e senha.' });
+        return res.status(401).json({ erro: 'Credenciais inválidas. Verifique o CPF e a senha.' });
     }
 
     res.json({ usuario });
 });
 
-// --- Rota 1: Solicitar código de recuperação por e-mail ---
 app.post('/api/esqueci-senha', async (req, res) => {
     const emailLimpo = (req.body.email || '').trim().toLowerCase();
 
@@ -239,7 +235,7 @@ app.post('/api/esqueci-senha', async (req, res) => {
     const codigo = crypto.randomInt(100000, 999999).toString();
     codigosRecuperacao.set(emailLimpo, {
         codigo,
-        expiraEm: Date.now() + 15 * 60 * 1000 // válido por 15 minutos
+        expiraEm: Date.now() + 15 * 60 * 1000
     });
 
     try {
@@ -272,7 +268,6 @@ app.post('/api/esqueci-senha', async (req, res) => {
     }
 });
 
-// --- Rota 2: Validar código e salvar nova senha ---
 app.post('/api/redefinir-senha', (req, res) => {
     const emailLimpo = (req.body.email || '').trim().toLowerCase();
     const codigoInformado = (req.body.codigo || '').trim();
