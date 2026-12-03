@@ -1,0 +1,13 @@
+{
+  "name": "advocacia-rangel-pi2",
+  "version": "1.0.0",
+  "description": "Sistema Web Advocacia Rangel com SQLite e AES-256",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "multer": "^2.0.0"
+  }
+}

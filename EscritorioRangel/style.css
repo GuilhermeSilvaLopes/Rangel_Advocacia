@@ -1,0 +1,664 @@
+@import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Roboto:ital,wght@0,100..900;1,100..900&family=Saira+Stencil:ital,wght@0,100..900;1,100..900&display=swap');
+
+
+/* --- Reset e Configurações Globais --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+html {
+    scroll-padding-top: 80px;
+}
+
+:root {
+    --azul-escuro: #021A32;
+    --dourado: #C5A059;
+    --branco: #FFF;
+    --cinza-fundo: #F4F4F4;
+}
+
+body {
+    color: #000;
+    line-height: 1.5em;
+    overflow-x: hidden;
+}
+
+
+section {
+    width: 100%;
+}
+
+.row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+@media (max-width: 768px) {
+    .hero-section h3,
+    .hero-section h1,
+    .hero-section p {
+        padding: 0 20px;
+    }
+}
+
+/* --- NAVBAR --- */
+
+.logo {
+    color: #F4F4F4;
+    font-family: 'Black Ops One', serif;
+    font-size: 2em;
+    padding-left: 20px;
+}
+
+.logo:hover{
+    text-decoration: none;
+}
+
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    background-color: var(--azul-escuro);
+    box-shadow: 0 2px 5px #082745;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 25px;
+    padding: 15px 0;
+    margin: 0 20px;
+}
+
+nav li {
+    font-size: 1em;
+}
+
+nav a {
+    color: var(--branco) !important;
+    text-decoration: none;
+    text-shadow: 0 1px 3px #C5A059;
+    font-family: 'Black Ops One', serif;
+}
+
+nav a:hover {
+    color: var(--dourado) !important;
+    transition: color 0.3s ease;
+    text-decoration: underline;
+}
+
+/* NAVBAR RESPONSIVA */
+.navbar-brand {
+    color: var(--branco);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Black Ops One', serif;
+}
+
+/* .navbar-toggler {
+    border: 1px solid var(--dourado);
+    color: var(--dourado);
+} */
+
+.navbar-toggler-icon {
+    filter: invert(100%);
+}
+
+@media (max-width: 991px) {
+    .navbar {
+        padding: 6px 12px;
+    }
+    .navbar-collapse {
+        background-color: var(--azul-escuro);
+        padding: 10px 16px 16px 16px;
+        margin-top: 6px;
+        border-radius: 6px;
+    }
+    .navbar-ul {
+        flex-direction: column;
+        gap: 12px;
+        padding-left: 0;
+    }
+    .navbar-ul li {
+        text-align: center;
+        list-style: none;
+    }
+    .navbar-ul a {
+        display: block;
+        padding: 10px 8px;
+        font-size: 1.05em;
+    }
+}
+
+/* --- HERO SECTION --- */
+.hero-section {
+    background-color: var(--azul-escuro);
+    color: var(--branco);
+    text-align: center;
+}
+
+.hero-section h3, h1, p{
+    padding: 0px 80px;
+    text-align: center;
+}
+
+
+.hero-section h3 {
+    font-size: 1.5em;
+    font-family: 'times new roman', serif;
+    margin-bottom: 15px;
+    color: var(--dourado);
+    text-align: center;
+    padding-top: 150px;
+}
+
+.hero-section h1 {
+    font-size: 4em;
+    margin-bottom: 25px;
+    font-family: 'Georgia', serif;
+    padding-top: 50px;
+}
+
+.btn-hero-whatsapp {
+    background-color: var(--dourado);
+    border: none;
+    padding: 15px 30px;
+    border-radius: 5px;
+    margin-top: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.btn-hero-whatsapp a{
+    text-decoration: none;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+}
+
+.btn-hero-whatsapp:hover {
+    background-color: var(--azul-escuro);
+    border: 2px solid var(--dourado);
+    box-shadow: 0 2px 10px var(--dourado);
+}
+
+.btn-hero-whatsapp:hover a {
+    color: var(--dourado);
+    transition: color 0.3s ease;
+}
+
+.hero-section img {
+    width: 100%;
+}
+
+
+/* --- ÁREAS DE ATUAÇÃO --- */
+
+.areas-section {
+    background-color: var(--cinza-fundo);
+    padding: 40px 20px;
+}
+
+.areas-section h2 {
+    font-size: 2em;
+    font-family: 'Georgia', serif;
+    color: var(--dourado);
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.areas-section h3 {
+    font-size: 1.5em;
+    font-family: 'Roboto', sans-serif;
+    text-align: center;
+    margin-bottom: 30px;
+
+}
+
+.areas-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+    padding: 40px 20px;
+}
+
+.card {
+    border: none;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 6px 20px #676767;
+    background-color: var(--azul-escuro);
+}
+
+.card:hover p, .card:hover h4 {
+    color: var(--branco);
+    transition: color 0.3s ease;
+}
+
+.card-text {
+    margin: 0;
+    padding: 0;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+}
+
+.card img {
+    width: 60px;
+    margin: 0 auto 15px;
+}
+
+/* --- ESCRITORIO --- */
+
+.escritorio-section {
+    background-color: var(--azul-escuro);
+}
+
+.escritorio-section img {
+    width: 100%;
+    height: 70vh;
+}
+
+.escritorio-section h2 {
+    font-size: 2em;
+    font-family: 'Georgia', serif;
+    color: var(--dourado);
+    text-align: left;
+    margin: 40px 0;
+    padding-left: 80px
+}
+
+.escritorio-section p {
+    font-size: 1.2em;
+    color: var(--branco);
+    text-align: justify;
+    margin-bottom: 30px;
+    text-indent: 40px;
+}
+
+.card-add-escritorio {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: var(--cinza-fundo);
+    padding: 12px 10px;
+    border-radius: 8px;
+    border: 2px solid var(--dourado);
+    margin-top: 20px;
+    margin-bottom: 40px;
+}
+
+.card-add-escritorio p {
+    color: #000;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* --- EQUIPE --- */
+
+.equipe-section {
+    background-color: var(--cinza-fundo);
+    padding: 40px 20px;
+}
+
+.equipe-section h2 {
+    font-size: 2em;
+    font-family: 'Georgia', serif;
+    color: var(--dourado);
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.card-eqp {
+    display: flex;
+    margin-bottom: 20px;
+    padding: 15px;
+    box-shadow: 0 1px 5px #000;
+    border-radius: 8px;
+}
+
+.img-eqp img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 20px;
+}
+
+.texto-eqp h3{
+    font-family: 'times new roman', serif;
+    font-size: 1.6em;
+}
+
+.texto-eqp p{
+    color: #676767;
+    text-align: justify;
+    font-family: 'Roboto', sans-serif;
+    padding: 0;
+}
+
+/* PERGUNTAS FREQUENTES */
+
+.perguntas-section h2 {
+    font-size: 2em;
+    color: var(--dourado);
+    font-family: 'Georgia', serif;
+    text-align: center;
+    padding: 30px 0;
+}
+
+.accordion-item {
+    background-color: var(--azul-escuro);
+    border: 0;
+    overflow: hidden;
+}
+
+.accordion-flush .accordion-button,
+.accordion-header .accordion-button {
+    background-color: var(--azul-escuro);
+    color: var(--dourado);
+    font-size: 0.6em;
+    border: none;
+    box-shadow: none;
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: var(--azul-escuro);
+    color: var(--dourado);
+}
+
+.accordion-flush .accordion-button::after {
+    filter: invert(100%);
+}
+
+.accordion-flush .accordion-collapse,
+.accordion-flush .accordion-body {
+    background-color: var(--azul-escuro);
+    color: var(--branco);
+}
+
+.accordion-body {
+    color: var(--branco);
+    text-align: justify;
+    padding: 10px 40px;
+}
+
+/* --- CONTATO --- */
+
+.contato-section{
+    padding: 40px 0;
+    background-color: var(--cinza-fundo);
+}
+
+.contato-section h2{
+    color: var(--dourado);
+    font-family: 'Georgia', serif;
+    font-size: 2em;
+    text-align: left;
+    padding: 20px 80px;
+}
+
+.contato-section h3 {
+    font-family: 'Roboto', sans-serif;
+    font-size: 1.5em;
+    text-align: left;
+    padding: 0 80px;
+    padding-bottom: 20px;
+}
+
+.contato-section p{
+    text-align: left;
+}
+
+.btn-contato-whatsapp {
+    background-color: var(--dourado);
+    border: none;
+    padding: 15px 30px;
+    border-radius: 5px;
+    margin-top: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    margin-left: 80px;
+}
+
+.btn-contato-whatsapp a{
+    text-decoration: none;
+    color: var(--azul-escuro);
+    text-align: center;
+    font-weight: bold;
+}
+
+.btn-contato-whatsapp:hover {
+    background-color: var(--azul-escuro);
+    border: 2px solid var(--dourado);
+}
+
+.btn-contato-whatsapp:hover a {
+    color: var(--dourado);
+    transition: color 0.2s ease;
+}
+
+.contato {
+    display: flex;
+    margin-bottom: 15px;
+    margin-left: 80px;
+}
+
+.contato img {
+    width: 25px;
+    margin-right: 15px;
+}
+
+.icon-rede {
+    width: 35px;
+    background-color: #C5A059;
+    border-radius: 10px;
+}
+
+.redes-contato {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    margin-left: 80px;
+}
+
+.img-contato {
+    width: 35px !important;
+    transition: opacity 0.3s;
+}
+
+/* --- FOOTER --- */
+
+footer {
+    background-color: var(--azul-escuro);
+    color: var(--branco);
+    text-align: center;
+    padding: 20px 0;
+}
+
+footer p {
+    font-family: 'Georgia', serif;
+    font-size: 1.2em;
+    color: var(--dourado);
+}
+
+/* --- PÁGINA DE LOGIN --- */
+.login-section {
+    background-color: var(--cinza-fundo);
+    min-height: calc(100vh - 140px);
+    padding-top: 120px;
+    padding-bottom: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    background-color: var(--branco);
+    border-top: 5px solid var(--dourado);
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    padding: 40px 35px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.login-card h2 {
+    font-family: 'Georgia', serif;
+    color: var(--azul-escuro);
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.login-card p {
+    padding: 0;
+    color: #676767;
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.95em;
+    margin-bottom: 25px;
+}
+
+.login-card .form-label {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    color: var(--azul-escuro);
+}
+
+.login-card .form-control:focus {
+    border-color: var(--dourado);
+    box-shadow: 0 0 0 0.2rem rgba(197, 160, 89, 0.25);
+}
+
+.btn-rangel {
+    background-color: var(--dourado);
+    color: var(--branco);
+    font-weight: bold;
+    border: 2px solid var(--dourado);
+    padding: 12px;
+    border-radius: 5px;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.btn-rangel:hover {
+    background-color: var(--azul-escuro);
+    color: var(--dourado);
+    border-color: var(--dourado);
+}
+
+/* --- PÁGINA DE CHAT E ANEXOS --- */
+.chat-section {
+    background-color: var(--cinza-fundo);
+    min-height: calc(100vh - 140px);
+    padding-top: 110px;
+    padding-bottom: 50px;
+}
+
+.chat-container {
+    background-color: var(--branco);
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    border-top: 5px solid var(--dourado);
+}
+
+.chat-header {
+    background-color: var(--azul-escuro);
+    color: var(--branco);
+    padding: 18px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chat-header h3 {
+    font-family: 'Georgia', serif;
+    color: var(--dourado);
+    font-size: 1.3em;
+    margin: 0;
+}
+
+.chat-header span {
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.9em;
+    color: #e0e0e0;
+}
+
+.chat-tabs .nav-link {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    color: var(--azul-escuro);
+    border-radius: 0;
+}
+
+.chat-tabs .nav-link.active {
+    background-color: var(--azul-escuro);
+    color: var(--dourado);
+    border-color: var(--azul-escuro);
+}
+
+.chat-mensagens {
+    height: 380px;
+    overflow-y: auto;
+    padding: 20px;
+    background-color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.msg-item {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: 'Roboto', sans-serif;
+    font-size: 0.95em;
+    line-height: 1.4;
+}
+
+.msg-item p {
+    padding: 0;
+    margin: 0;
+    text-align: left;
+}
+
+.msg-advogado {
+    align-self: flex-start;
+    background-color: #e9ecef;
+    color: #000;
+    border-left: 4px solid var(--dourado);
+}
+
+.msg-cliente {
+    align-self: flex-end;
+    background-color: var(--azul-escuro);
+    color: var(--branco);
+}
+
+.msg-hora {
+    font-size: 0.75em;
+    opacity: 0.75;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.chat-footer {
+    padding: 15px 20px;
+    background-color: var(--branco);
+    border-top: 1px solid #dee2e6;
+}

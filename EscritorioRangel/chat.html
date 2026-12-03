@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <title>Atendimento Privado | Rangel Advocacia</title>
+</head>
+<body>
+    <section class="container-fluid m-0 p-0">
+        <!-- NAVBAR -->
+        <section class="row">
+            <div class="col-lg-12">
+                <nav class="navbar navbar-expand-lg fixed-top">
+                    <div class="container-fluid">
+                        <a class="navbar-brand logo" href="index.html">
+                            Rangel <img src="img/logo.svg" alt="Logo" width="30" height="24" class="d-inline-block align-text-top"> Advocacia
+                        </a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="mainNavbar">
+                            <ul class="navbar-ul navbar-nav ms-auto mb-2 mb-lg-0">
+                                <li class="nav-item"><a class="nav-link" href="index.html">SITE PRINCIPAL</a></li>
+                                <li class="nav-item"><a class="nav-link" href="#" id="btnSair">SAIR</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </section>
+
+        <!-- ÁREA DO CHAT E ANEXOS -->
+        <section class="row chat-section">
+            <div class="col-lg-8 mx-auto px-3">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <div>
+                            <h3>Atendimento Jurídico Privado</h3>
+                            <span id="infoProcesso">Processo nº 0704512-88.2026.8.07.0001 • Dr. Renato Rangel</span>
+                        </div>
+                        <span class="badge bg-warning text-dark">Sigilo Criptografado</span>
+                    </div>
+
+                    <!-- ABAS (CHAT / ANEXAR ARQUIVOS) -->
+                    <ul class="nav nav-tabs chat-tabs" id="chatTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-chat" data-bs-toggle="tab" data-bs-target="#pane-chat" type="button" role="tab">
+                                Chat Privado
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-arquivos" data-bs-toggle="tab" data-bs-target="#pane-arquivos" type="button" role="tab">
+                                Anexar Arquivos
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- CONTEÚDO ABA 1: CHAT -->
+                        <div class="tab-pane fade show active" id="pane-chat" role="tabpanel">
+                            <div class="chat-mensagens" id="listaMensagens">
+                                <div class="msg-item msg-advogado">
+                                    <span class="msg-hora">Dr. Renato Rangel • 09:30</span>
+                                    <p>Olá! Este canal é exclusivo para acompanharmos o seu processo. Caso precise enviar algum documento, utilize a aba "Anexar Arquivos".</p>
+                                </div>
+                            </div>
+
+                            <div class="chat-footer">
+                                <form id="formMensagem" class="d-flex gap-2">
+                                    <input type="text" class="form-control" id="textoMensagem" placeholder="Escreva sua mensagem..." required>
+                                    <button type="submit" class="btn-rangel" style="width: auto; padding: 10px 25px;">ENVIAR</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- CONTEÚDO ABA 2: ANEXAR ARQUIVOS -->
+                        <div class="tab-pane fade p-4" id="pane-arquivos" role="tabpanel">
+                            <form id="formAnexo" class="row g-3 mb-4">
+                                <div class="col-md-7">
+                                    <label for="arquivoInput" class="form-label fw-bold">Selecionar Arquivo (PDF, JPG ou PNG)</label>
+                                    <input class="form-control" type="file" id="arquivoInput" accept=".pdf,.jpg,.jpeg,.png" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="categoriaArquivo" class="form-label fw-bold">Tipo de Documento</label>
+                                    <select class="form-select" id="categoriaArquivo">
+                                        <option value="Documento Pessoal">Documento Pessoal (RG/CPF)</option>
+                                        <option value="Comprovante">Comprovante</option>
+                                        <option value="Contrato / Petição">Contrato / Petição</option>
+                                        <option value="Outros">Outros</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn-rangel" style="width: auto; padding: 10px 25px;">ANEXAR DOCUMENTO</button>
+                                </div>
+                            </form>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle mb-0">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Arquivo</th>
+                                            <th>Categoria</th>
+                                            <th>Enviado por</th>
+                                            <th>Data</th>
+                                            <th>Ação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="listaAnexos">
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">Nenhum arquivo anexado ainda.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <footer>
+        <p>Desenvolvido por Anderson, Guilherme, Luíze e Sara</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>
