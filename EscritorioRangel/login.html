@@ -1,146 +1,184 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área Restrita - Rangel Advocacia</title>
+    <link rel="shortcut icon" href="img/logo.svg" type="image/x-icon">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="style.css" rel="stylesheet">
-    <title>Área Restrita | Rangel Advocacia</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <section class="container-fluid m-0 p-0">
-        <!-- NAVBAR -->
-        <section class="row">
-            <div class="col-lg-12">
-                <nav class="navbar navbar-expand-lg fixed-top">
-                    <div class="container-fluid">
-                        <a class="navbar-brand logo" href="index.html">
-                            Rangel <img src="img/logo.svg" alt="Logo" width="30" height="24" class="d-inline-block align-text-top"> Advocacia
-                        </a>
-                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                            <span class="navbar-toggler-icon"></span>
-                        </button>
-                        <div class="collapse navbar-collapse" id="mainNavbar">
-                            <ul class="navbar-ul navbar-nav ms-auto mb-2 mb-lg-0">
-                                <li class="nav-item"><a class="nav-link" href="index.html">ÍNICIO</a></li>
-                                <li class="nav-item"><a class="nav-link" href="index.html#areas_atuacao">ÁREAS DE ATUAÇÃO</a></li>
-                                <li class="nav-item"><a class="nav-link" href="index.html#escritorio">ESCRITÓRIO</a></li>
-                                <li class="nav-item"><a class="nav-link" href="index.html#equipe">EQUIPE</a></li>
-                                <li class="nav-item"><a class="nav-link" href="index.html#perguntas">F&Q</a></li>
-                                <li class="nav-item"><a class="nav-link" href="index.html#contato">CONTATO</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </nav>
+    <header>
+        <nav class="navbar fixed-top navbar-expand-lg">
+            <div class="container-fluid">
+                <a class="navbar-brand logo" href="index.html">
+                    Rangel <img src="img/logo.svg" alt="Logo Rangel Advocacia" width="30" height="24"> Advocacia
+                </a>
+                <ul class="navbar-nav ms-auto navbar-ul">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Voltar ao Site</a>
+                    </li>
+                </ul>
             </div>
-        </section>
+        </nav>
+    </header>
 
-        <!-- LOGIN E CADASTRO -->
-        <section class="row login-section">
-            <div class="col-12 d-flex justify-content-center px-3">
-                <div class="login-card" style="max-width: 500px;">
-                    <h2>ÁREA RESTRITA</h2>
-                    <p>Acesse sua conta ou cadastre-se para acompanhar processos e falar com o advogado.</p>
+    <main class="login-section">
+        <div class="login-card">
+            <h2>Área Restrita</h2>
+            <p>Acesse o portal para conversar com seu advogado e acompanhar seus documentos.</p>
 
-                    <!-- ABAS ENTRAR / CADASTRO -->
-                    <ul class="nav nav-tabs nav-fill chat-tabs mb-4" id="authTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-entrar" data-bs-toggle="tab" data-bs-target="#pane-entrar" type="button" role="tab">
-                                Entrar
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-cadastro" data-bs-toggle="tab" data-bs-target="#pane-cadastro" type="button" role="tab">
-                                Cadastro
-                            </button>
-                        </li>
-                    </ul>
+            <div id="alertaErro" class="alert alert-danger d-none py-2" role="alert"></div>
 
-                    <div class="tab-content">
-                        <!-- ABA 1: ENTRAR -->
-                        <div class="tab-pane fade show active" id="pane-entrar" role="tabpanel">
-                            <form id="formLogin">
-                                <div class="mb-3">
-                                    <label for="perfil" class="form-label">Tipo de Acesso</label>
-                                    <select class="form-select" id="perfil">
-                                        <option value="CLIENTE">Cliente (CPF)</option>
-                                        <option value="ADVOGADO">Advogado (E-mail / OAB)</option>
-                                    </select>
-                                </div>
+            <form id="formLogin">
+                <div class="mb-3">
+                    <label for="perfil" class="form-label">Tipo de Acesso</label>
+                    <select id="perfil" class="form-select" required>
+                        <option value="CLIENTE" selected>Cliente</option>
+                        <option value="ADVOGADO">Advogado / Equipe Rangel</option>
+                    </select>
+                </div>
 
-                                <div class="mb-3">
-                                    <label for="identificador" class="form-label" id="labelIdentificador">CPF</label>
-                                    <input type="text" class="form-control" id="identificador" placeholder="000.000.000-00" required>
-                                </div>
+                <div class="mb-3">
+                    <label for="identificador" id="labelIdentificador" class="form-label">CPF</label>
+                    <input type="text" class="form-control" id="identificador" placeholder="000.000.000-00" required>
+                </div>
 
-                                <div class="mb-3">
-                                    <label for="senha" class="form-label">Senha</label>
-                                    <input type="password" class="form-control" id="senha" placeholder="Digite sua senha" required>
-                                </div>
+                <div class="mb-2">
+                    <label for="senha" class="form-label">Senha</label>
+                    <input type="password" class="form-control" id="senha" placeholder="Digite sua senha" required>
+                </div>
 
-                                <div id="alertaErro" class="alert alert-danger py-2 d-none" role="alert"></div>
+                <div class="text-end mb-3">
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#modalRecuperarSenha"
+                       style="color: var(--azul-escuro); font-size: 0.88em; font-weight: 600;">
+                        Esqueci minha senha
+                    </a>
+                </div>
 
-                                <button type="submit" class="btn-rangel mt-2">ENTRAR NO SISTEMA</button>
-                            </form>
+                <button type="submit" class="btn-rangel">ENTRAR NO PORTAL</button>
+            </form>
+
+            <hr class="my-3">
+            <div class="text-center">
+                <span style="font-size: 0.9em; color: #555;">Ainda não possui acesso?</span><br>
+                <button type="button" class="btn btn-outline-dark btn-sm mt-2 fw-bold"
+                        data-bs-toggle="modal" data-bs-target="#modalCadastro">
+                    Criar Nova Conta
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL DE CADASTRO -->
+    <div class="modal fade" id="modalCadastro" tabindex="-1" aria-labelledby="modalCadastroLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-top: 5px solid var(--dourado);">
+                <div class="modal-header" style="background-color: var(--azul-escuro); color: var(--branco);">
+                    <h5 class="modal-title" id="modalCadastroLabel" style="font-family: 'Georgia', serif; color: var(--dourado);">
+                        Novo Cadastro - Área Restrita
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="alertaCadastro" class="alert d-none py-2" role="alert"></div>
+                    <form id="formCadastro">
+                        <div class="mb-2">
+                            <label for="cadPerfil" class="form-label fw-bold">Perfil</label>
+                            <select id="cadPerfil" class="form-select" required>
+                                <option value="CLIENTE" selected>Cliente</option>
+                                <option value="ADVOGADO">Advogado</option>
+                            </select>
                         </div>
-
-                        <!-- ABA 2: CADASTRO -->
-                        <div class="tab-pane fade" id="pane-cadastro" role="tabpanel">
-                            <form id="formCadastro">
-                                <div class="mb-3">
-                                    <label for="cadPerfil" class="form-label">Sou:</label>
-                                    <select class="form-select" id="cadPerfil">
-                                        <option value="CLIENTE">Cliente</option>
-                                        <option value="ADVOGADO">Advogado</option>
-                                    </select>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="cadNome" class="form-label">Nome Completo</label>
-                                    <input type="text" class="form-control" id="cadNome" placeholder="Digite seu nome completo" required>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="cadEmail" class="form-label">E-mail</label>
-                                    <input type="email" class="form-control" id="cadEmail" placeholder="seuemail@exemplo.com" required>
-                                </div>
-
-                                <div class="mb-3" id="grupoCadCpf">
-                                    <label for="cadCpf" class="form-label">CPF</label>
-                                    <input type="text" class="form-control" id="cadCpf" placeholder="000.000.000-00" required>
-                                </div>
-
-                                <div class="mb-3 d-none" id="grupoCadOab">
-                                    <label for="cadOab" class="form-label">Número da OAB</label>
-                                    <input type="text" class="form-control" id="cadOab" placeholder="Ex: OAB/DF 00.000">
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="cadTelefone" class="form-label">Telefone / WhatsApp</label>
-                                    <input type="text" class="form-control" id="cadTelefone" placeholder="(61) 99999-9999" required>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="cadSenha" class="form-label">Criar Senha</label>
-                                    <input type="password" class="form-control" id="cadSenha" placeholder="Mínimo 6 caracteres" minlength="6" required>
-                                </div>
-
-                                <div id="alertaCadastro" class="alert py-2 d-none" role="alert"></div>
-
-                                <button type="submit" class="btn-rangel mt-2">FINALIZAR CADASTRO</button>
-                            </form>
+                        <div class="mb-2">
+                            <label for="cadNome" class="form-label fw-bold">Nome Completo</label>
+                            <input type="text" id="cadNome" class="form-control" placeholder="Ex: Maria da Silva" required>
                         </div>
-                    </div>
+                        <div class="mb-2">
+                            <label for="cadEmail" class="form-label fw-bold">E-mail</label>
+                            <input type="email" id="cadEmail" class="form-control" placeholder="email@exemplo.com" required>
+                        </div>
+                        <div class="mb-2" id="grupoCadCpf">
+                            <label for="cadCpf" class="form-label fw-bold">CPF</label>
+                            <input type="text" id="cadCpf" class="form-control" placeholder="000.000.000-00" required>
+                        </div>
+                        <div class="mb-2 d-none" id="grupoCadOab">
+                            <label for="cadOab" class="form-label fw-bold">Registro OAB</label>
+                            <input type="text" id="cadOab" class="form-control" placeholder="Ex: OAB/DF 54321">
+                        </div>
+                        <div class="mb-2">
+                            <label for="cadTelefone" class="form-label fw-bold">Telefone / WhatsApp</label>
+                            <input type="text" id="cadTelefone" class="form-control" placeholder="(61) 99999-0000" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cadSenha" class="form-label fw-bold">Crie uma Senha</label>
+                            <input type="password" id="cadSenha" class="form-control" placeholder="Mínimo 4 caracteres" minlength="4" required>
+                        </div>
+                        <button type="submit" class="btn-rangel">SALVAR CADASTRO NO BANCO</button>
+                    </form>
                 </div>
             </div>
-        </section>
-    </section>
+        </div>
+    </div>
+
+    <!-- MODAL DE RECUPERAÇÃO DE SENHA -->
+    <div class="modal fade" id="modalRecuperarSenha" tabindex="-1" aria-labelledby="modalRecuperarLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-top: 5px solid var(--dourado);">
+                <div class="modal-header" style="background-color: var(--azul-escuro); color: var(--branco);">
+                    <h5 class="modal-title" id="modalRecuperarLabel" style="font-family: 'Georgia', serif; color: var(--dourado);">
+                        Recuperar Senha
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="alertaRecuperacao" class="alert d-none py-2" role="alert"></div>
+
+                    <!-- Etapa 1: Solicitar código -->
+                    <form id="formSolicitarCodigo">
+                        <p class="text-muted small mb-3">
+                            Informe o e-mail cadastrado na sua conta. Enviaremos um código de 6 dígitos para redefinir sua senha.
+                        </p>
+                        <div class="mb-3">
+                            <label for="recEmail" class="form-label fw-bold">E-mail Cadastrado</label>
+                            <input type="email" id="recEmail" class="form-control" placeholder="seuemail@exemplo.com" required>
+                        </div>
+                        <button type="submit" id="btnEnviarCodigo" class="btn-rangel">ENVIAR CÓDIGO POR E-MAIL</button>
+                    </form>
+
+                    <!-- Etapa 2: Validar código e criar nova senha -->
+                    <form id="formRedefinirSenha" class="d-none">
+                        <p class="text-muted small mb-3">
+                            Digite o código enviado para o seu e-mail e escolha uma nova senha.
+                        </p>
+                        <div class="mb-2">
+                            <label for="recCodigo" class="form-label fw-bold">Código de 6 dígitos</label>
+                            <input type="text" id="recCodigo" class="form-control text-center fw-bold"
+                                   placeholder="000000" maxlength="6" style="letter-spacing: 4px;" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="recNovaSenha" class="form-label fw-bold">Nova Senha</label>
+                            <input type="password" id="recNovaSenha" class="form-control" placeholder="Mínimo 4 caracteres" minlength="4" required>
+                        </div>
+                        <button type="submit" class="btn-rangel">REDEFINIR SENHA</button>
+                        <button type="button" id="btnReenviarCodigo" class="btn btn-link btn-sm w-100 mt-2 text-muted">
+                            Voltar / Reenviar código
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <footer>
-        <p>Desenvolvido por Anderson, Guilherme, Luíze e Sara</p>
+        <p>© 2026 Advocacia Rangel e Associados - Todos os direitos reservados.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/auth.js"></script>
 </body>
+
 </html>

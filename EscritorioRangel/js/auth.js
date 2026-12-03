@@ -16,6 +16,15 @@ class AuthManager {
         this.inputCadTelefone = document.getElementById('cadTelefone');
         this.alertaCadastro = document.getElementById('alertaCadastro');
 
+        this.formSolicitarCodigo = document.getElementById('formSolicitarCodigo');
+        this.formRedefinirSenha = document.getElementById('formRedefinirSenha');
+        this.inputRecEmail = document.getElementById('recEmail');
+        this.inputRecCodigo = document.getElementById('recCodigo');
+        this.inputRecNovaSenha = document.getElementById('recNovaSenha');
+        this.alertaRecuperacao = document.getElementById('alertaRecuperacao');
+        this.btnEnviarCodigo = document.getElementById('btnEnviarCodigo');
+        this.btnReenviarCodigo = document.getElementById('btnReenviarCodigo');
+
         this.inicializarEventos();
     }
 
@@ -36,6 +45,14 @@ class AuthManager {
             e.target.value = this.mascaraTelefone(e.target.value);
         });
         this.formCadastro.addEventListener('submit', (e) => this.realizarCadastro(e));
+
+        this.formSolicitarCodigo.addEventListener('submit', (e) => this.solicitarCodigoRecuperacao(e));
+        this.formRedefinirSenha.addEventListener('submit', (e) => this.redefinirSenha(e));
+        this.btnReenviarCodigo.addEventListener('click', () => {
+            this.alertaRecuperacao.classList.add('d-none');
+            this.formRedefinirSenha.classList.add('d-none');
+            this.formSolicitarCodigo.classList.remove('d-none');
+        });
     }
 
     mascaraCpf(valor) {
@@ -43,7 +60,8 @@ class AuthManager {
             .replace(/\D/g, '')
             .slice(0, 11)
             .replace(/(\d{3})(\d)/, '$1.$2')
-            .replace(/(\d{3})(\d)/, '$1.$2') .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            .replace(/(\d{3})(\d)/, '$1.$2')
+            .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
     }
 
     mascaraTelefone(valor) {
@@ -212,6 +230,71 @@ class AuthManager {
         setTimeout(() => {
             window.location.href = 'chat.html';
         }, 1000);
+    }
+
+    async solicitarCodigoRecuperacao(event) {
+        event.preventDefault();
+        this.alertaRecuperacao.classList.add('d-none');
+        this.btnEnviarCodigo.disabled = true;
+        this.btnEnviarCodigo.textContent = 'ENVIANDO E-MAIL...';
+
+        try {
+            const resposta = await fetch('/api/esqueci-senha', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: this.inputRecEmail.value.trim() })
+            });
+
+            const dados = await resposta.json();
+            if (!resposta.ok) {
+                this.alertaRecuperacao.className = 'alert alert-danger py-2';
+                this.alertaRecuperacao.textContent = dados.erro;
+                return;
+            }
+
+            this.alertaRecuperacao.className = 'alert alert-success py-2';
+            this.alertaRecuperacao.textContent = dados.mensagem;
+            this.formSolicitarCodigo.classList.add('d-none');
+            this.formRedefinirSenha.classList.remove('d-none');
+        } finally {
+            this.btnEnviarCodigo.disabled = false;
+            this.btnEnviarCodigo.textContent = 'ENVIAR CÓDIGO POR E-MAIL';
+        }
+    }
+
+    async redefinirSenha(event) {
+        event.preventDefault();
+        this.alertaRecuperacao.classList.add('d-none');
+
+        const resposta = await fetch('/api/redefinir-senha', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: this.inputRecEmail.value.trim(),
+                codigo: this.inputRecCodigo.value.trim(),
+                novaSenha: this.inputRecNovaSenha.value
+            })
+        });
+
+        const dados = await resposta.json();
+        if (!resposta.ok) {
+            this.alertaRecuperacao.className = 'alert alert-danger py-2';
+            this.alertaRecuperacao.textContent = dados.erro;
+            return;
+        }
+
+        this.alertaRecuperacao.className = 'alert alert-success py-2';
+        this.alertaRecuperacao.textContent = dados.mensagem;
+
+        setTimeout(() => {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalRecuperarSenha'));
+            if (modal) modal.hide();
+            this.formRedefinirSenha.reset();
+            this.formSolicitarCodigo.reset();
+            this.formRedefinirSenha.classList.add('d-none');
+            this.formSolicitarCodigo.classList.remove('d-none');
+            this.alertaRecuperacao.classList.add('d-none');
+        }, 1800);
     }
 }
 

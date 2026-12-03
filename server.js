@@ -2,7 +2,9 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const dns = require('dns').promises;
+const crypto = require('crypto');
 const multer = require('multer');
+const nodemailer = require('nodemailer');
 const db = require('./src/database');
 const CryptoService = require('./src/cryptoService');
 
@@ -21,6 +23,18 @@ const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'EscritorioRangel')));
 app.use('/uploads', express.static(uploadDir));
+
+// --- Configuração de E-mail (Gmail SMTP) ---
+const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
+
+// Armazena códigos de recuperação em memória: email -> { codigo, expiraEm }
+const codigosRecuperacao = new Map();
 
 // --- Funções de Validação Real ---
 function validarCpfReal(cpf) {
@@ -102,7 +116,6 @@ app.post('/api/cadastro', async (req, res) => {
             return res.status(400).json({ erro: 'CPF inválido. Dígitos verificadores não conferem.' });
         }
 
-        // Verifica duplicidade no banco
         const emailExiste = db.prepare('SELECT id_usuario FROM Usuario WHERE LOWER(email) = ?').get(emailLimpo);
         if (emailExiste) {
             return res.status(400).json({ erro: 'Este e-mail já está cadastrado no sistema.' });
@@ -204,6 +217,91 @@ app.post('/api/login', (req, res) => {
     }
 
     res.json({ usuario });
+});
+
+// --- Rota 1: Solicitar código de recuperação por e-mail ---
+app.post('/api/esqueci-senha', async (req, res) => {
+    const emailLimpo = (req.body.email || '').trim().toLowerCase();
+
+    if (!emailLimpo) {
+        return res.status(400).json({ erro: 'Informe o e-mail cadastrado.' });
+    }
+
+    const usuario = db.prepare('SELECT id_usuario FROM Usuario WHERE LOWER(email) = ? AND ativo = 1').get(emailLimpo);
+    if (!usuario) {
+        return res.status(404).json({ erro: 'Nenhuma conta ativa encontrada com este e-mail.' });
+    }
+
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        return res.status(500).json({ erro: 'Serviço de e-mail não configurado no servidor (EMAIL_USER / EMAIL_PASS).' });
+    }
+
+    const codigo = crypto.randomInt(100000, 999999).toString();
+    codigosRecuperacao.set(emailLimpo, {
+        codigo,
+        expiraEm: Date.now() + 15 * 60 * 1000 // válido por 15 minutos
+    });
+
+    try {
+        await transporter.sendMail({
+            from: `"Rangel Advocacia" <${process.env.EMAIL_USER}>`,
+            to: emailLimpo,
+            subject: 'Código de Recuperação de Senha - Rangel Advocacia',
+            html: `
+                <div style="font-family: Georgia, serif; max-width: 520px; margin: auto; border: 1px solid #C5A059; border-radius: 8px; overflow: hidden;">
+                    <div style="background-color: #021A32; color: #C5A059; padding: 20px; text-align: center;">
+                        <h2 style="margin: 0;">Rangel Advocacia</h2>
+                        <p style="margin: 5px 0 0; color: #F4F4F4; font-size: 14px;">Recuperação de Acesso à Área Restrita</p>
+                    </div>
+                    <div style="padding: 25px; font-family: Arial, sans-serif; color: #222; line-height: 1.6;">
+                        <p>Olá,</p>
+                        <p>Recebemos uma solicitação para redefinir a senha da sua conta. Utilize o código abaixo para cadastrar uma nova senha:</p>
+                        <div style="background-color: #F4F4F4; border-left: 4px solid #C5A059; padding: 14px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #021A32; margin: 20px 0;">
+                            ${codigo}
+                        </div>
+                        <p style="font-size: 13px; color: #555;">Este código é válido por <strong>15 minutos</strong>. Caso você não tenha solicitado esta alteração, ignore este e-mail.</p>
+                    </div>
+                </div>
+            `
+        });
+
+        res.json({ mensagem: 'Código de verificação enviado para o seu e-mail!' });
+    } catch (erro) {
+        console.error('Erro ao enviar e-mail de recuperação:', erro);
+        res.status(500).json({ erro: 'Não foi possível enviar o e-mail no momento. Tente novamente.' });
+    }
+});
+
+// --- Rota 2: Validar código e salvar nova senha ---
+app.post('/api/redefinir-senha', (req, res) => {
+    const emailLimpo = (req.body.email || '').trim().toLowerCase();
+    const codigoInformado = (req.body.codigo || '').trim();
+    const novaSenha = req.body.novaSenha || '';
+
+    const registro = codigosRecuperacao.get(emailLimpo);
+    if (!registro) {
+        return res.status(400).json({ erro: 'Solicite um código de recuperação primeiro.' });
+    }
+
+    if (Date.now() > registro.expiraEm) {
+        codigosRecuperacao.delete(emailLimpo);
+        return res.status(400).json({ erro: 'Código expirado. Solicite um novo código.' });
+    }
+
+    if (registro.codigo !== codigoInformado) {
+        return res.status(400).json({ erro: 'Código incorreto. Verifique o e-mail recebido.' });
+    }
+
+    if (novaSenha.length < 4) {
+        return res.status(400).json({ erro: 'A nova senha deve ter pelo menos 4 caracteres.' });
+    }
+
+    const novaSenhaHash = CryptoService.gerarHashSenha(novaSenha);
+    db.prepare('UPDATE Usuario SET senha_hash = ? WHERE LOWER(email) = ?').run(novaSenhaHash, emailLimpo);
+
+    codigosRecuperacao.delete(emailLimpo);
+
+    res.json({ mensagem: 'Senha redefinida com sucesso! Você já pode fazer login.' });
 });
 
 app.get('/api/meu-painel/:idUsuario', (req, res) => {
